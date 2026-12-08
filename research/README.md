@@ -22,7 +22,7 @@ This is a research question, not a claim that Guardian has already solved every 
 
 ## Evidence boundary
 
-The public showcase's [Test Evidence](../evidence/TEST_EVIDENCE.md) records a evidence snapshot reviewed on 2026-12-08. It distinguishes:
+The public showcase's [Test Evidence](../evidence/TEST_EVIDENCE.md) records an evidence snapshot reviewed on 2026-12-08. It distinguishes:
 
 - Main-branch CI evidence at the current recorded main commit (`180c5ede8c0d017ac72ef79b832200968ec4ddb4`).
 - PostgreSQL synthetic-lab evidence from merged main work and the separate, still-unmerged PR #187 branch; see exact revisions in the evidence report.
