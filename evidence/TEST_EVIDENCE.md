@@ -80,7 +80,7 @@ The same workflow run also reported successful completion of these separate jobs
 
 These are separate validation areas. Their success does not mean every Guardian component is deployed together or that every security boundary is production-ready.
 
-## 3. MCP authorization bridge
+## 4. MCP authorization bridge
 
 **Status: Implemented and covered by passing main-branch tests.**
 
@@ -106,7 +106,7 @@ The tests cover behavior including:
 
 The MCP-1A implementation documentation also explicitly excludes permit issuance, atomic permit consumption, action execution, and external side effects.
 
-## 4. Universal Action Permits
+## 5. Universal Action Permits
 
 **Status: Implemented and covered by passing main-branch tests.**
 
@@ -126,7 +126,7 @@ The tests exercise:
 
 The permit implementation uses in-process key and issuer registries in this prototype. The tests do not establish production KMS integration, a distributed trust registry, or permission to dispatch an external action.
 
-## 5. Local single-use permit redemption
+## 6. Local single-use permit redemption
 
 **Status: Implemented and covered by passing main-branch tests.**
 
@@ -147,7 +147,7 @@ The SQLite-backed redemption tests cover:
 
 **Scope limitation:** this is a local SQLite redemption primitive. It is not the PostgreSQL synthetic banking executor and does not, by itself, demonstrate a real external action.
 
-## 6. PostgreSQL tenant isolation and database-enforced ticket redemption
+## 7. PostgreSQL tenant isolation and database-enforced ticket redemption
 
 **Status: Passing branch-specific PostgreSQL CI; not merged into the audited `main` checkpoint.**
 
@@ -207,7 +207,7 @@ The branch's passing tests demonstrate the tested synthetic configuration, not u
 
 **Main-branch distinction:** the audited `main` README at `639714f` still records the hosted executor direct-write finding as open. The branch-only remediation must not be presented as already merged into `main`.
 
-## 7. Stripe adapter and recovery tests
+## 8. Stripe adapter and recovery tests
 
 **Status: Offline/fake-provider regression tests pass in main CI. Real Stripe test-mode integration is not established.**
 
@@ -240,7 +240,7 @@ Therefore:
 
 No real payment, live Stripe credential, or deployed Stripe webhook delivery is claimed.
 
-## 8. In progress or unvalidated
+## 9. In progress or unvalidated
 
 The reviewed evidence does not establish:
 
@@ -257,7 +257,7 @@ The reviewed evidence does not establish:
 
 Human approval identity and authority, key custody, deployment trust, and provider-specific guarantees remain separate trust and verification requirements.
 
-## 9. Evidence conclusion
+## 10. Evidence conclusion
 
 The private repository contains working implementation and passing automated tests for several concrete components, including MCP request/policy handling, signed universal permits, local single-use redemption, offline Stripe adapter recovery behavior, and a separate PostgreSQL-backed synthetic execution lab.
 
