@@ -40,7 +40,7 @@ The public showcase's [Test Evidence](../evidence/TEST_EVIDENCE.md) records:
 - The tested design has a distinct trust boundary: the redemption service verifies the Ed25519 permit; PostgreSQL validates a short-lived HMAC attestation and ticket bindings. PostgreSQL is not claimed to verify Ed25519 directly.
 - The attestation key holder, database superuser, migration owner, and host administrator remain privileged trust dependencies.
 
-This is a historical, revision-specific snapshot dated 2026-12-07. It must be refreshed before being used as a current project-status statement.
+The preceding details are a historical, revision-specific snapshot dated 2026-12-07. The current Guardian checkpoint is recorded immediately below; verify each cited commit and workflow before making external claims.
 
 ### Current Guardian checkpoint (2026-12-08)
 
