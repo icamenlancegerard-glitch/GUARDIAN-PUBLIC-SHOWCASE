@@ -52,9 +52,11 @@ PR #187 remains unmerged. Do not describe E as part of `main`.
 
 ---
 
-## 3. Historical main-branch CI checkpoint
+## 3. Historical main-branch CI checkpoint — superseded by the current checkpoint above
 
-**Main commit:** `639714f747029847cec2ec4aa5e72f33403abe04`
+This section preserves an earlier evidence snapshot. It is not the current `main` status. The current `main` checkpoint and its later PostgreSQL test results are recorded in Section 2.
+
+**Historical main commit:** `639714f747029847cec2ec4aa5e72f33403abe04`
 
 **Workflow:** `Guardian Tests`  
 **Workflow file:** `.github/workflows/guardian-tests.yml`  
@@ -147,9 +149,9 @@ The SQLite-backed redemption tests cover:
 
 **Scope limitation:** this is a local SQLite redemption primitive. It is not the PostgreSQL synthetic banking executor and does not, by itself, demonstrate a real external action.
 
-## 7. PostgreSQL tenant isolation and database-enforced ticket redemption
+## 7. Historical PostgreSQL tenant-isolation and ticket-redemption branch evidence
 
-**Status: Passing branch-specific PostgreSQL CI; not merged into the audited `main` checkpoint.**
+**Historical status at the `639714f` comparison checkpoint: passing branch-specific PostgreSQL CI; not merged into that historical `main` checkpoint.** This section documents the earlier `b8a4f8a` branch experiment. It must not be read as the current main-branch status; see Section 2 for the later merged and branch-only checkpoints.
 
 Development branch:
 
@@ -258,6 +260,8 @@ The reviewed evidence does not establish:
 Human approval identity and authority, key custody, deployment trust, and provider-specific guarantees remain separate trust and verification requirements.
 
 ## 10. Evidence conclusion
+
+The following summary preserves the historical `639714f` and `b8a4f8a` evidence below; for current implementation and validation status, use Section 2 above.
 
 The private repository contains working implementation and passing automated tests for several concrete components, including MCP request/policy handling, signed universal permits, local single-use redemption, offline Stripe adapter recovery behavior, and a separate PostgreSQL-backed synthetic execution lab.
 
