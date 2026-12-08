@@ -1,6 +1,6 @@
 # Guardian — Test Evidence and Verification Status
 
-**Evidence reviewed:** 2026-12-07  
+**Evidence reviewed:** 2026-12-08  
 **Implementation repository:** Private — `icamenlancegerard-glitch/the-guardian`  
 **Public purpose:** Sanitized summary of test evidence. No private source code, credentials, keys, raw logs, or sensitive exploit instructions are included.
 
@@ -17,7 +17,42 @@ This report distinguishes:
 
 A successful CI run is not a production security certification or an independent third-party audit.
 
-## 2. Main-branch CI checkpoint
+## 2. Current implementation checkpoint (2026-12-08)
+
+The private implementation repository's current `main` branch was independently checked at:
+
+- **Repository:** `icamenlancegerard-glitch/the-guardian`
+- **Main commit:** `180c5ede8c0d017ac72ef79b832200968ec4ddb4`
+- **Merged work:** PR #183 (A+B), PR #185 (C), and PR #186 (D).
+- **Current PR #187 (E):** open, draft, and **not merged**; branch `split/e-s2-s3-separated-authority-bootstrap`, head `3ad52589dbf0a86cd9320f53fec5c1751490fd68`.
+
+### Main-branch evidence at D
+
+For the exact D merge checkpoint, the recorded checks were:
+
+- 11/11 reported checks successful.
+- Environment-contract suite: 33 tests.
+- PostgreSQL Lab: 83 tests on PostgreSQL 16 and 83 on PostgreSQL 18.
+- Non-superuser PostgreSQL lab: 83 tests on PostgreSQL 16 and 83 on PostgreSQL 18.
+
+These results are tied to the named revision and workflows. They do not establish a hosted Render deployment or production readiness.
+
+### PR #187 E — branch-only evidence
+
+For branch head `3ad52589dbf0a86cd9320f53fec5c1751490fd68`:
+
+- 15/15 reported CI checks successful.
+- Guardian Tests: 854 tests passed.
+- PostgreSQL S3 lab: 83 tests on PostgreSQL 16 and 83 on PostgreSQL 18; workflow evidence reported all expectations met.
+- The E change addresses bootstrap advisory-lock cleanup behavior and includes fake-connection tests for lock-holder cleanup and fallback cases.
+
+**Important limitation:** the real-PostgreSQL session-termination fault-injection scenarios described in the subsequent local commit `9528b7a` have not been pushed and have not run in CI. They are **not included** in the results above. The exact local commit is not part of the public evidence snapshot.
+
+PR #187 remains unmerged. Do not describe E as part of `main`.
+
+---
+
+## 3. Historical main-branch CI checkpoint
 
 **Main commit:** `639714f747029847cec2ec4aa5e72f33403abe04`
 
