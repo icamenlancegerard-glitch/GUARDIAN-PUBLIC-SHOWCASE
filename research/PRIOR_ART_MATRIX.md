@@ -42,6 +42,10 @@ The public showcase's [Test Evidence](../evidence/TEST_EVIDENCE.md) records:
 
 This is a historical, revision-specific snapshot dated 2026-12-07. It must be refreshed before being used as a current project-status statement.
 
+### Current Guardian checkpoint (2026-12-08)
+
+The private implementation's current `main` is `180c5ede8c0d017ac72ef79b832200968ec4ddb4`, with PRs #183 (A+B), #185 (C), and #186 (D) merged. PR #187 (E) remains open and draft at `3ad52589dbf0a86cd9320f53fec5c1751490fd68`; its CI evidence is branch-only. The additional real-PostgreSQL session-kill fault-injection commit `9528b7a` is local-only, unpushed, and untested in CI. See [current Test Evidence](../evidence/TEST_EVIDENCE.md).
+
 ## 4. What the authorization-assurance review adds
 
 The November 2026 review analyzes a closed 30-source corpus and 92 source-claim records. It emphasizes that authorization claims must be matched to the actual enforcement point, observed protected effect, and residual assumptions.
