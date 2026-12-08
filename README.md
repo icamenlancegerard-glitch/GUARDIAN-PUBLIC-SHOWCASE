@@ -12,6 +12,8 @@ Guardian explores a boundary between an AI agent's ability to request an operati
 
 This public repository is a sanitized project showcase. The implementation repository remains private.
 
+> **Evidence snapshot (2026-12-08):** The private implementation's current `main` checkpoint is `180c5ede8c0d017ac72ef79b832200968ec4ddb4` (A+B, C, and D merged). PR [#187](https://github.com/icamenlancegerard-glitch/the-guardian/pull/187) remains open and draft; its branch-only evidence is reported separately. See [current Test Evidence](evidence/TEST_EVIDENCE.md) and [Evidence Status](evidence/STATUS.md).
+
 ## Why Guardian exists
 
 AI agents increasingly interact with business systems, databases, APIs, payment providers, and workflow platforms. These integrations raise a fundamental question:

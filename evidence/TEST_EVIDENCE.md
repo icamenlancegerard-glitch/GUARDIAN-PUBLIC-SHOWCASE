@@ -1,6 +1,6 @@
 # Guardian — Test Evidence and Verification Status
 
-**Evidence reviewed:** 2026-12-07  
+**Evidence reviewed:** 2026-12-08  
 **Implementation repository:** Private — `icamenlancegerard-glitch/the-guardian`  
 **Public purpose:** Sanitized summary of test evidence. No private source code, credentials, keys, raw logs, or sensitive exploit instructions are included.
 
@@ -17,9 +17,46 @@ This report distinguishes:
 
 A successful CI run is not a production security certification or an independent third-party audit.
 
-## 2. Main-branch CI checkpoint
+## 2. Current implementation checkpoint (2026-12-08)
 
-**Main commit:** `639714f747029847cec2ec4aa5e72f33403abe04`
+The private implementation repository's current `main` branch was independently checked at:
+
+- **Repository:** `icamenlancegerard-glitch/the-guardian`
+- **Main commit:** `180c5ede8c0d017ac72ef79b832200968ec4ddb4`
+- **Merged work:** PR #183 (A+B), PR #185 (C), and PR #186 (D).
+- **Current PR #187 (E):** open, draft, and **not merged**; branch `split/e-s2-s3-separated-authority-bootstrap`, head `3ad52589dbf0a86cd9320f53fec5c1751490fd68`.
+
+### Main-branch evidence at D
+
+For the exact D merge checkpoint, the recorded checks were:
+
+- 11/11 reported checks successful.
+- Environment-contract suite: 33 tests.
+- PostgreSQL Lab: 83 tests on PostgreSQL 16 and 83 on PostgreSQL 18.
+- Non-superuser PostgreSQL lab: 83 tests on PostgreSQL 16 and 83 on PostgreSQL 18.
+
+These results are tied to the named revision and workflows. They do not establish a hosted Render deployment or production readiness.
+
+### PR #187 E — branch-only evidence
+
+For branch head `3ad52589dbf0a86cd9320f53fec5c1751490fd68`:
+
+- 15/15 reported CI checks successful.
+- Guardian Tests: 854 tests passed.
+- PostgreSQL S3 lab: 83 tests on PostgreSQL 16 and 83 on PostgreSQL 18; workflow evidence reported all expectations met.
+- The E change addresses bootstrap advisory-lock cleanup behavior and includes fake-connection tests for lock-holder cleanup and fallback cases.
+
+**Important limitation:** the real-PostgreSQL session-termination fault-injection scenarios described in the subsequent local commit `9528b7a` have not been pushed and have not run in CI. They are **not included** in the results above. The exact local commit is not part of the public evidence snapshot.
+
+PR #187 remains unmerged. Do not describe E as part of `main`.
+
+---
+
+## 3. Historical main-branch CI checkpoint — superseded by the current checkpoint above
+
+This section preserves an earlier evidence snapshot. It is not the current `main` status. The current `main` checkpoint and its later PostgreSQL test results are recorded in Section 2.
+
+**Historical main commit:** `639714f747029847cec2ec4aa5e72f33403abe04`
 
 **Workflow:** `Guardian Tests`  
 **Workflow file:** `.github/workflows/guardian-tests.yml`  
@@ -45,7 +82,7 @@ The same workflow run also reported successful completion of these separate jobs
 
 These are separate validation areas. Their success does not mean every Guardian component is deployed together or that every security boundary is production-ready.
 
-## 3. MCP authorization bridge
+## 4. MCP authorization bridge
 
 **Status: Implemented and covered by passing main-branch tests.**
 
@@ -71,7 +108,7 @@ The tests cover behavior including:
 
 The MCP-1A implementation documentation also explicitly excludes permit issuance, atomic permit consumption, action execution, and external side effects.
 
-## 4. Universal Action Permits
+## 5. Universal Action Permits
 
 **Status: Implemented and covered by passing main-branch tests.**
 
@@ -91,7 +128,7 @@ The tests exercise:
 
 The permit implementation uses in-process key and issuer registries in this prototype. The tests do not establish production KMS integration, a distributed trust registry, or permission to dispatch an external action.
 
-## 5. Local single-use permit redemption
+## 6. Local single-use permit redemption
 
 **Status: Implemented and covered by passing main-branch tests.**
 
@@ -112,9 +149,9 @@ The SQLite-backed redemption tests cover:
 
 **Scope limitation:** this is a local SQLite redemption primitive. It is not the PostgreSQL synthetic banking executor and does not, by itself, demonstrate a real external action.
 
-## 6. PostgreSQL tenant isolation and database-enforced ticket redemption
+## 7. Historical PostgreSQL tenant-isolation and ticket-redemption branch evidence
 
-**Status: Passing branch-specific PostgreSQL CI; not merged into the audited `main` checkpoint.**
+**Historical status at the `639714f` comparison checkpoint: passing branch-specific PostgreSQL CI; not merged into that historical `main` checkpoint.** This section documents the earlier `b8a4f8a` branch experiment. It must not be read as the current main-branch status; see Section 2 for the later merged and branch-only checkpoints.
 
 Development branch:
 
@@ -172,7 +209,7 @@ The branch's passing tests demonstrate the tested synthetic configuration, not u
 
 **Main-branch distinction:** the audited `main` README at `639714f` still records the hosted executor direct-write finding as open. The branch-only remediation must not be presented as already merged into `main`.
 
-## 7. Stripe adapter and recovery tests
+## 8. Stripe adapter and recovery tests
 
 **Status: Offline/fake-provider regression tests pass in main CI. Real Stripe test-mode integration is not established.**
 
@@ -205,7 +242,7 @@ Therefore:
 
 No real payment, live Stripe credential, or deployed Stripe webhook delivery is claimed.
 
-## 8. In progress or unvalidated
+## 9. In progress or unvalidated
 
 The reviewed evidence does not establish:
 
@@ -222,7 +259,9 @@ The reviewed evidence does not establish:
 
 Human approval identity and authority, key custody, deployment trust, and provider-specific guarantees remain separate trust and verification requirements.
 
-## 9. Evidence conclusion
+## 10. Evidence conclusion
+
+The following summary preserves the historical `639714f` and `b8a4f8a` evidence below; for current implementation and validation status, use Section 2 above.
 
 The private repository contains working implementation and passing automated tests for several concrete components, including MCP request/policy handling, signed universal permits, local single-use redemption, offline Stripe adapter recovery behavior, and a separate PostgreSQL-backed synthetic execution lab.
 

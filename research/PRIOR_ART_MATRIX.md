@@ -40,7 +40,11 @@ The public showcase's [Test Evidence](../evidence/TEST_EVIDENCE.md) records:
 - The tested design has a distinct trust boundary: the redemption service verifies the Ed25519 permit; PostgreSQL validates a short-lived HMAC attestation and ticket bindings. PostgreSQL is not claimed to verify Ed25519 directly.
 - The attestation key holder, database superuser, migration owner, and host administrator remain privileged trust dependencies.
 
-This is a historical, revision-specific snapshot dated 2026-12-07. It must be refreshed before being used as a current project-status statement.
+The preceding details are a historical, revision-specific snapshot dated 2026-12-07. The current Guardian checkpoint is recorded immediately below; verify each cited commit and workflow before making external claims.
+
+### Current Guardian checkpoint (2026-12-08)
+
+The private implementation's current `main` is `180c5ede8c0d017ac72ef79b832200968ec4ddb4`, with PRs #183 (A+B), #185 (C), and #186 (D) merged. PR #187 (E) remains open and draft at `3ad52589dbf0a86cd9320f53fec5c1751490fd68`; its CI evidence is branch-only. The additional real-PostgreSQL session-kill fault-injection commit `9528b7a` is local-only, unpushed, and untested in CI. See [current Test Evidence](../evidence/TEST_EVIDENCE.md).
 
 ## 4. What the authorization-assurance review adds
 
