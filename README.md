@@ -104,6 +104,15 @@ For the detailed evidence boundary, see [Test Evidence](evidence/TEST_EVIDENCE.m
 - **Independent enforcement:** the protected system must enforce the authorization boundary.
 - **Evidence over claims:** every security statement should identify the exact test, revision, and environment supporting it.
 
+## Research Workspace
+
+The public research workspace records related work, a proposed research gap, and a reproducible evaluation protocol. These are preliminary materials, not claims of established novelty or independent validation.
+
+- [Research index](research/README.md)
+- [Prior-art matrix](research/PRIOR_ART_MATRIX.md)
+- [Research gap and contribution hypothesis](research/RESEARCH_GAP.md)
+- [Experimental protocol](research/EXPERIMENTAL_PROTOCOL.md)
+
 ## Intended Audience
 
 Guardian is intended for technical discussion and evaluation with people working on:
