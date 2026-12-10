@@ -1,6 +1,6 @@
 # Guardian — Test Evidence and Verification Status
 
-**Evidence reviewed:** 2026-12-08  
+**Evidence reviewed:** 2026-12-10  
 **Implementation repository:** Private — `icamenlancegerard-glitch/the-guardian`  
 **Public purpose:** Sanitized summary of test evidence. No private source code, credentials, keys, raw logs, or sensitive exploit instructions are included.
 
@@ -17,38 +17,38 @@ This report distinguishes:
 
 A successful CI run is not a production security certification or an independent third-party audit.
 
-## 2. Current implementation checkpoint (2026-12-08)
+## 2. Current implementation checkpoint (2026-12-10)
 
-The private implementation repository's current `main` branch was independently checked at:
+Recorded from the private repository's pull-request and Actions history. Not independently re-run by a third party.
 
 - **Repository:** `icamenlancegerard-glitch/the-guardian`
-- **Main commit:** `180c5ede8c0d017ac72ef79b832200968ec4ddb4`
-- **Merged work:** PR #183 (A+B), PR #185 (C), and PR #186 (D).
-- **Current PR #187 (E):** open, draft, and **not merged**; branch `split/e-s2-s3-separated-authority-bootstrap`, head `3ad52589dbf0a86cd9320f53fec5c1751490fd68`.
+- **Main commit:** `6015f2868e17f9fad209da08024657337fad380b`
+- **Merged work:** PR #183 (A+B), #185 (C), #186 (D), #187 (E: separated-authority bootstrap and hardening), #191 (explicit environment handling), #192 (login timing and termination handling), #193 (no plaintext role password in SQL), plus documentation and CI-configuration PRs #188, #189 and #190.
 
-### Main-branch evidence at D
+### Evidence per merged head (synthetic labs, PostgreSQL 16 and 18)
 
-For the exact D merge checkpoint, the recorded checks were:
+| Item | Tested head | Result recorded before merge |
+|---|---|---|
+| PR #187 (E) | `a14b989d226882ae1543551085993d826977e62a` | 15/15 checks successful; S3 concurrency, tamper and evidence steps reported all expectations met on PostgreSQL 16 and 18; 83 lab tests per PostgreSQL version |
+| PR #192 | `70c3a4098780dc2ec42905f18a14acd8e64ec1bc` | 15/15 checks successful |
+| PR #193 | `6cd2601b708b31af9bc0929d2d0c7903e842936f` | 15/15 checks successful; the merged `main` tree was identical to the tested head's tree |
 
-- 11/11 reported checks successful.
-- Environment-contract suite: 33 tests.
-- PostgreSQL Lab: 83 tests on PostgreSQL 16 and 83 on PostgreSQL 18.
-- Non-superuser PostgreSQL lab: 83 tests on PostgreSQL 16 and 83 on PostgreSQL 18.
+After the merge of #187 (commit `6810b409198845cf7f4c13cf3643e3c570d8306b`) the lab workflows and Guardian Tests were run on `main`: 6 of 6 successful. After the merge of #190 (`b13db7154da47f40a4addafb3e40262718f98fa0`) the five push-triggered workflows were successful.
 
-These results are tied to the named revision and workflows. They do not establish a hosted Render deployment or production readiness.
+### What changed since the 2026-12-08 snapshot
 
-### PR #187 E — branch-only evidence
+- The real-PostgreSQL session-kill fault-injection scenarios that the earlier snapshot listed as local-only have been pushed and run in CI. The first CI run failed because of a wrong expectation in the test itself (not in the code under test); it was corrected in a test-only change and then passed. They kill the lock-holding session at one chosen point (between the lock-ownership check and the cleanup) and check that no process without the lock changes database state.
+- Additional scenarios cover failures inside each privileged window, termination during installation, refusal of ambient connection settings, tamper detection after installation, and a server-log check that no plaintext role password appears (with a positive control).
 
-For branch head `3ad52589dbf0a86cd9320f53fec5c1751490fd68`:
+### Current limitations (do not omit when citing this report)
 
-- 15/15 reported CI checks successful.
-- Guardian Tests: 854 tests passed.
-- PostgreSQL S3 lab: 83 tests on PostgreSQL 16 and 83 on PostgreSQL 18; workflow evidence reported all expectations met.
-- The E change addresses bootstrap advisory-lock cleanup behavior and includes fake-connection tests for lock-holder cleanup and fallback cases.
-
-**Important limitation:** the real-PostgreSQL session-termination fault-injection scenarios described in the subsequent local commit `9528b7a` have not been pushed and have not run in CI. They are **not included** in the results above. The exact local commit is not part of the public evidence snapshot.
-
-PR #187 remains unmerged. Do not describe E as part of `main`.
+- **The latest `main` commit has no post-merge CI result.** The GitHub Actions jobs did not start because the account's included minutes were exhausted; this is a billing limit, not a test failure. The merged content was tested before merge.
+- Fault injection is placed at chosen points; it does not cover every possible timing. A hard kill (SIGKILL) during installation is not handled by the cleanup.
+- Installation is fresh-install only. PostgreSQL 17 and managed-platform role layouts (for example a hosted PostgreSQL service) were not tested.
+- Handling of the installation credential after install is an open design decision.
+- Further hardening items remain open and are tracked privately; an operation-status lookup for lost responses after a committed action is a design draft only.
+- All reviews so far were AI-assisted. No human security review or independent audit has been performed.
+- Everything is synthetic-lab evidence. No deployment, live system, real money or customer data is involved.
 
 ---
 

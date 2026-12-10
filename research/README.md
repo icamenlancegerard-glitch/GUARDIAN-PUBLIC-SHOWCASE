@@ -22,14 +22,14 @@ This is a research question, not a claim that Guardian has already solved every 
 
 ## Evidence boundary
 
-The public showcase's [Test Evidence](../evidence/TEST_EVIDENCE.md) records an evidence snapshot reviewed on 2026-12-08. It distinguishes:
+The public showcase's [Test Evidence](../evidence/TEST_EVIDENCE.md) records an evidence snapshot reviewed on 2026-12-10. It distinguishes:
 
-- Main-branch CI evidence at the current recorded main commit (`180c5ede8c0d017ac72ef79b832200968ec4ddb4`).
-- PostgreSQL synthetic-lab evidence from merged main work and the separate, still-unmerged PR #187 branch; see exact revisions in the evidence report.
+- Main-branch CI evidence at the current recorded main commit (`6015f2868e17f9fad209da08024657337fad380b`).
+- PostgreSQL synthetic-lab evidence for merged work, with the exact revision of each tested head in the evidence report; the latest `main` commit itself has no post-merge CI result (billing limit, not a test failure).
 - Offline fake-provider tests.
 - Unvalidated and out-of-scope properties.
 
-Those categories must not be collapsed. PR #187 remains open and draft. The real-PostgreSQL session-kill fault-injection commit `9528b7a` is local-only and has not run in CI. Before any grant application or external research claim, re-check the private repository and every cited workflow run.
+Those categories must not be collapsed. PR #187 and the hardening PRs #191-#193 are merged; the real-PostgreSQL session-kill fault-injection scenarios have run in CI on PostgreSQL 16 and 18 for specific injection points only. No human security review has been performed. Before any grant application or external research claim, re-check the private repository and every cited workflow run.
 
 ## Publication rules
 

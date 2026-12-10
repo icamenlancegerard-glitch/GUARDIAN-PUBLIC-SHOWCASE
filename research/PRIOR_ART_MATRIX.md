@@ -1,6 +1,6 @@
 # Prior-Art Matrix: Guardian, FAVA, AgentCap, and Authorization Assurance
 
-**Review date:** 2026-12-08  
+**Review date:** 2026-12-08 (prior-art review; Guardian checkpoint refreshed 2026-12-10)  
 **Status:** Preliminary desk review. Not a systematic literature review and not a novelty determination.
 
 ## 1. Why these works matter
@@ -42,9 +42,9 @@ The public showcase's [Test Evidence](../evidence/TEST_EVIDENCE.md) records:
 
 The preceding details are a historical, revision-specific snapshot dated 2026-12-07. The current Guardian checkpoint is recorded immediately below; verify each cited commit and workflow before making external claims.
 
-### Current Guardian checkpoint (2026-12-08)
+### Current Guardian checkpoint (2026-12-10)
 
-The private implementation's current `main` is `180c5ede8c0d017ac72ef79b832200968ec4ddb4`, with PRs #183 (A+B), #185 (C), and #186 (D) merged. PR #187 (E) remains open and draft at `3ad52589dbf0a86cd9320f53fec5c1751490fd68`; its CI evidence is branch-only. The additional real-PostgreSQL session-kill fault-injection commit `9528b7a` is local-only, unpushed, and untested in CI. See [current Test Evidence](../evidence/TEST_EVIDENCE.md).
+The private implementation's current `main` is `6015f2868e17f9fad209da08024657337fad380b`, with PRs #183, #185, #186, #187 and the hardening PRs #191, #192 and #193 merged. Each tested head passed PostgreSQL 16 and 18 synthetic-lab CI before merge; the latest `main` commit has no post-merge CI result because of an account billing limit. See [current Test Evidence](../evidence/TEST_EVIDENCE.md).
 
 ## 4. What the authorization-assurance review adds
 
