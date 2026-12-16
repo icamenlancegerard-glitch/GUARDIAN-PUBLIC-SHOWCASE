@@ -45,6 +45,11 @@ database only; the test creates `public.guardian_public_permits`.
   PostgreSQL to roll back that disconnected session's open transaction; the
   permit can then be consumed by a new client.
 - Twelve independent processes racing for one permit produce one winner.
+- A separate non-superuser application role cannot directly read or update the
+  permit table, but can execute a narrowly granted SECURITY DEFINER function.
+- The function owner and table owner are distinct non-login, non-superuser roles;
+  neither has BYPASSRLS. The function owner receives only the table privileges
+  needed for the guarded update.
 
 The central operation is one conditional `UPDATE ... WHERE consumed_at IS NULL
 ... RETURNING` statement. PostgreSQL row locking and predicate re-evaluation
@@ -55,6 +60,19 @@ that after PostgreSQL observes the lost client connection, the uncommitted
 transaction is rolled back. It is not a database-server crash, storage-failure,
 failover, or power-loss test.
 
+The role-boundary demonstration uses a separate application login. The CI
+superuser provisions the toy roles and schema, but the application tests connect
+as `guardian_lab_app`. The function is owned by a non-login function-owner role
+that is not the table owner. The app role receives schema USAGE and function
+EXECUTE, but no direct table privileges.
+
+This is an intentionally small example of PostgreSQL privilege separation. It
+does not reproduce Guardian's private role names, grants, schema, or function
+implementation. Although the roles are checked for `NOSUPERUSER` and
+`NOBYPASSRLS`, the toy table does not enable row-level security, so the tests
+do not establish RLS policy correctness or resistance to a database
+administrator.
+
 ## What this does NOT establish
 
 This is a standalone database-primitive demonstration, **not a test of
@@ -64,8 +82,10 @@ Guardian's private implementation**. It does not test or establish:
 - Authentication of the issuer, adapter, worker, or human approver.
 - Guardian's policy engine, API, application adapter, or full authorization
   lifecycle.
-- Privilege separation, RLS, SECURITY DEFINER ownership, or resistance to a
-  database administrator/superuser.
+- Guardian's private privilege separation, RLS policy correctness,
+  SECURITY DEFINER implementation, or resistance to a database
+  administrator/superuser. The public toy role lab checks only its own
+  narrowly defined grants and role attributes.
 - Provider idempotency, real external delivery, reconciliation, or exactly-once
   effects.
 - Production deployment security or independent security review.
