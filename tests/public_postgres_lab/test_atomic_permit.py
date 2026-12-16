@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import multiprocessing
 import os
+import signal
+import time
 import unittest
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -48,6 +50,20 @@ def _race_worker(dsn, permit_id, action, target, params_sha256, barrier, output)
         output.put(("ok", _consume(dsn, permit_id, action, target, params_sha256)))
     except BaseException as exc:
         output.put(("error", f"{type(exc).__name__}: {exc}"))
+
+
+def _hold_uncommitted_update(dsn, permit, application_name, ready):
+    """Consume inside an open transaction, signal the parent, then stay alive."""
+    conn = psycopg.connect(dsn, application_name=application_name)
+    try:
+        with conn.cursor() as cur:
+            cur.execute(CONSUME_SQL, permit)
+            accepted = cur.fetchone() is not None
+        ready.send(accepted)
+        while True:
+            time.sleep(1)
+    finally:
+        conn.close()
 
 
 class PublicPostgresPermitPrimitiveTests(unittest.TestCase):
@@ -116,6 +132,51 @@ class PublicPostgresPermitPrimitiveTests(unittest.TestCase):
         finally:
             conn.close()
         self.assertTrue(_consume(_dsn(), *permit))
+
+    @unittest.skipUnless(hasattr(signal, "SIGKILL"), "requires POSIX SIGKILL")
+    def test_sigkill_of_client_before_commit_rolls_back_consumption(self):
+        permit = self._new_permit()
+        application_name = f"guardian-public-crash-{uuid.uuid4().hex}"
+        ctx = multiprocessing.get_context("spawn")
+        parent_ready, child_ready = ctx.Pipe(duplex=False)
+        process = ctx.Process(
+            target=_hold_uncommitted_update,
+            args=(_dsn(), permit, application_name, child_ready),
+        )
+        try:
+            process.start()
+            child_ready.close()
+            self.assertTrue(parent_ready.poll(15), "worker did not reach the uncommitted update")
+            self.assertTrue(parent_ready.recv(), "worker did not successfully update the permit")
+            os.kill(process.pid, signal.SIGKILL)
+            process.join(timeout=10)
+            self.assertFalse(process.is_alive(), "SIGKILL did not stop the worker")
+            self.assertEqual(process.exitcode, -signal.SIGKILL)
+
+            # Wait until PostgreSQL has observed the lost client connection and
+            # cleaned up its still-open transaction before checking the permit.
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline:
+                with psycopg.connect(_dsn()) as conn:
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            "SELECT count(*) FROM pg_stat_activity WHERE application_name = %s",
+                            (application_name,),
+                        )
+                        active = cur.fetchone()[0]
+                if active == 0:
+                    break
+                time.sleep(0.05)
+            self.assertEqual(active, 0, "PostgreSQL still reports the killed worker connection")
+            self.assertTrue(
+                _consume(_dsn(), *permit),
+                "permit should remain usable after PostgreSQL rolls back the killed client's transaction",
+            )
+        finally:
+            parent_ready.close()
+            if process.is_alive():
+                process.terminate()
+                process.join(timeout=5)
 
     def test_twelve_processes_racing_for_one_permit_yield_one_winner(self):
         permit = self._new_permit()

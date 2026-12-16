@@ -343,7 +343,7 @@ This repository is the public project showcase. It is separate from the private 
 
 Public documentation describes the architecture, threat model, and selected verification evidence without publishing private source code, migrations, signing keys, credentials, secrets, or raw internal logs.
 
-For the detailed test inventory and verification notes, see [Test Evidence](evidence/TEST_EVIDENCE.md). For supporting design context, see [Architecture](docs/ARCHITECTURE.md) and [Threat Model](docs/THREAT_MODEL.md).
+For the detailed test inventory and verification notes, see [Test Evidence](evidence/TEST_EVIDENCE.md). For supporting design context, see [Architecture](docs/ARCHITECTURE.md) and [Threat Model](docs/THREAT_MODEL.md). A standalone, synthetic PostgreSQL permit-consumption lab is documented in [Public CI Lab](docs/PUBLIC_CI_LAB.md); its passing CI validates only that database primitive, not Guardian's private implementation or production security.
 
 ## Licensing
 

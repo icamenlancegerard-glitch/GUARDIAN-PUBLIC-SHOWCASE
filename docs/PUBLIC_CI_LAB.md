@@ -6,8 +6,10 @@ This repository now contains a small, independently runnable PostgreSQL lab
 for one narrow property: a conditional database update can make a permit
 consumption operation single-use under concurrent requests.
 
-The lab uses synthetic identifiers, a disposable PostgreSQL 16 service, and a
-test-only database account. It does not connect to Guardian's private source
+The lab uses synthetic identifiers, a disposable PostgreSQL 16.16 service, a
+pinned Python 3.12.16 runtime, and a test-only database account. The workflow
+pins its GitHub Actions dependencies to full commit SHAs and requests only
+read access to repository contents. It does not connect to Guardian's private source
 repository, payment providers, live accounts, or production data.
 
 ## Run in GitHub Actions
@@ -22,7 +24,7 @@ can also be started manually with `workflow_dispatch`. It requests only
 
 ## Run locally
 
-Requirements: Python 3.10+ and a disposable PostgreSQL 16 database.
+Requirements: Python 3.12.16 and a disposable PostgreSQL 16.16 database.
 
 ```bash
 python -m pip install -r tests/public_postgres_lab/requirements.txt
@@ -38,12 +40,20 @@ database only; the test creates `public.guardian_public_permits`.
 - First consumption succeeds; replay is rejected.
 - Action, target, and parameter-digest bindings must match exactly.
 - Expired permits are rejected using PostgreSQL's clock.
-- A transaction rollback leaves the permit unconsumed.
+- An explicit transaction rollback leaves the permit unconsumed.
+- Killing a client process with SIGKILL after its UPDATE but before COMMIT causes
+  PostgreSQL to roll back that disconnected session's open transaction; the
+  permit can then be consumed by a new client.
 - Twelve independent processes racing for one permit produce one winner.
 
 The central operation is one conditional `UPDATE ... WHERE consumed_at IS NULL
 ... RETURNING` statement. PostgreSQL row locking and predicate re-evaluation
 make the update atomic for this test scenario.
+
+The SIGKILL test kills the client process, not the PostgreSQL server. It checks
+that after PostgreSQL observes the lost client connection, the uncommitted
+transaction is rolled back. It is not a database-server crash, storage-failure,
+failover, or power-loss test.
 
 ## What this does NOT establish
 
@@ -61,7 +71,7 @@ Guardian's private implementation**. It does not test or establish:
 - Production deployment security or independent security review.
 
 A green CI run means only that these exact synthetic tests passed against the
-recorded workflow revision and PostgreSQL image. It is not a Guardian security
+recorded workflow revision, Python runtime, and PostgreSQL image. It is not a Guardian security
 certification or production-security claim.
 
 ## Relationship to Guardian
