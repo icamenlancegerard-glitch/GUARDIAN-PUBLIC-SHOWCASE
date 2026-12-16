@@ -41,6 +41,7 @@ jobs:
           --health-retries 20
     env:
       PG_DSN: postgresql://guardian_lab:disposable-ci-only@localhost:5432/guardian_public_lab
+      PG_APP_DSN: postgresql://guardian_lab_app:disposable-app-only@localhost:5432/guardian_public_lab
     steps:
       - name: Check out public showcase
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
