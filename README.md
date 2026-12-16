@@ -12,7 +12,7 @@ Guardian explores a boundary between an AI agent's ability to request an operati
 
 This public repository is a sanitized project showcase. The implementation repository remains private.
 
-> **Evidence snapshot (2026-12-08):** The private implementation's current `main` checkpoint is `180c5ede8c0d017ac72ef79b832200968ec4ddb4` (A+B, C, and D merged). PR [#187](https://github.com/icamenlancegerard-glitch/the-guardian/pull/187) remains open and draft; its branch-only evidence is reported separately. See [current Test Evidence](evidence/TEST_EVIDENCE.md) and [Evidence Status](evidence/STATUS.md).
+> **Evidence snapshot (2026-12-10):** The private implementation's current `main` checkpoint is `6015f2868e17f9fad209da08024657337fad380b`. The separated-authority bootstrap (PR #187) and the follow-up hardening PRs #191, #192 and #193 are merged. Each merged head passed its PostgreSQL 16 and 18 synthetic-lab CI before merge, but the latest `main` commit has **no post-merge CI result** (the runs are recorded as failures, but job steps and logs are unavailable, so the cause is not independently verified). This is a research prototype: not deployed, not independently audited, not production-ready. See [current Test Evidence](evidence/TEST_EVIDENCE.md) and [Evidence Status](evidence/STATUS.md).
 
 ## Why Guardian exists
 
@@ -143,7 +143,7 @@ The SQLite-backed redemption tests cover:
 
 ### 4. PostgreSQL tenant isolation and database-enforced ticket redemption
 
-**Evidence status:** Passing branch-specific PostgreSQL CI; not merged into the audited main-branch checkpoint.
+**Evidence status:** The results described in this section are a historical, revision-specific snapshot (2026-12-07) from a development branch. They are superseded by the PostgreSQL 16 and 18 lab results in the [current Test Evidence](evidence/TEST_EVIDENCE.md); do not read this section as the current `main` status.
 
 Development branch:
 
@@ -157,7 +157,7 @@ At the comparison checkpoint, this branch was 27 commits ahead of `main`. Its re
 
 **Workflow:** `Hosted Executor PostgreSQL Lab`  
 **Workflow file:** `.github/workflows/hosted-executor-postgres-lab.yml`  
-**Run:** [GitHub Actions run #53](https://github.com/icamenlancegerard-glitch/the-guardian/actions/runs/46892476483)  
+**Run:** Private repository workflow run #53 (not publicly accessible from this showcase)  
 **Run ID:** `46892476483`  
 **Result:** Success — 58 PostgreSQL-backed tests passed.
 
@@ -245,7 +245,7 @@ The following are historical, revision-specific checkpoints from the evidence re
 - **Run ID:** `46563679622`
 - **Result:** Success
 - **Recorded test result:** 817 tests passed
-- **Run:** [GitHub Actions run #929](https://github.com/icamenlancegerard-glitch/the-guardian/actions/runs/46563679622)
+- **Run:** Private repository workflow run #929 (not publicly accessible from this showcase)
 
 The main workflow's test job ran:
 
@@ -263,7 +263,7 @@ The same workflow run also reported successful completion of separate jobs:
 
 These are separate validation areas. Their success does not mean every Guardian component is deployed together or that every security boundary is production-ready.
 
-### Separate PostgreSQL security branch
+### Separate PostgreSQL security branch (historical, 2026-12-07)
 
 - **Branch:** `security/close-direct-ledger-write-bypass`
 - **Commit:** `b8a4f8ac003b5160cd7af405695d2b9e70aebaf6`
@@ -272,9 +272,9 @@ These are separate validation areas. Their success does not mean every Guardian 
 - **Run ID:** `46892476483`
 - **Result:** Success
 - **Recorded test result:** 58 PostgreSQL-backed tests passed
-- **Run:** [GitHub Actions run #53](https://github.com/icamenlancegerard-glitch/the-guardian/actions/runs/46892476483)
+- **Run:** Private repository workflow run #53 (not publicly accessible from this showcase)
 
-This was branch-only evidence at the audited checkpoint, not a main-branch result.
+This was branch-only evidence at the audited checkpoint, not a main-branch result. It is historical and superseded by the current Test Evidence.
 
 ## Scope, limitations, and unvalidated properties
 
@@ -291,7 +291,7 @@ The reviewed evidence supports evaluation of specific prototype components. It d
 - Resistance to a compromised redemption service, database superuser, migration owner, or host administrator.
 - Real Stripe test-mode API integration or live provider execution.
 - Universal exactly-once execution across arbitrary external providers.
-- That branch-only PostgreSQL remediation is already part of the audited `main` checkpoint.
+- That the historical 2026-12-07 branch-only results describe the current `main`; use the current Test Evidence for the present checkpoint.
 
 Human approval identity and authority, key custody, deployment trust, and provider-specific guarantees remain separate trust and verification requirements.
 
