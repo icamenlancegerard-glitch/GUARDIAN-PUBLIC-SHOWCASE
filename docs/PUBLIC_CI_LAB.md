@@ -44,6 +44,7 @@ database only; the test creates `public.guardian_public_permits`.
 - Killing a client process with SIGKILL after its UPDATE but before COMMIT causes
   PostgreSQL to roll back that disconnected session's open transaction; the
   permit can then be consumed by a new client.
+- A permit that expires while its UPDATE is blocked by another transaction's row lock is rejected after the lock is released.
 - Twelve independent processes racing for one permit produce one winner.
 - A separate non-superuser application role cannot directly read or update the
   permit table, but can execute a narrowly granted SECURITY DEFINER function.
@@ -53,7 +54,10 @@ database only; the test creates `public.guardian_public_permits`.
 
 The central operation is one conditional `UPDATE ... WHERE consumed_at IS NULL
 ... RETURNING` statement. PostgreSQL row locking and predicate re-evaluation
-make the update atomic for this test scenario.
+make the update atomic for this test scenario. The lock-contention test also
+checks that the expiry predicate is evaluated against the database clock after
+a blocked UPDATE resumes, rather than accepting a permit that expired while
+waiting.
 
 The SIGKILL test kills the client process, not the PostgreSQL server. It checks
 that after PostgreSQL observes the lost client connection, the uncommitted
