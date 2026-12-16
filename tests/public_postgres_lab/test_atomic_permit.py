@@ -66,6 +66,25 @@ def _hold_uncommitted_update(dsn, permit, application_name, ready):
         conn.close()
 
 
+def _hold_row_update_lock(dsn, permit_id, application_name, ready, release):
+    """Update a row version and hold its transaction open until released."""
+    with psycopg.connect(dsn, application_name=application_name) as conn:
+        conn.execute(
+            "UPDATE public.guardian_public_permits SET target = target WHERE permit_id = %s",
+            (permit_id,),
+        )
+        ready.send(True)
+        release.recv()
+
+
+def _consume_in_named_process(dsn, permit, application_name, result):
+    with psycopg.connect(dsn, application_name=application_name) as conn:
+        with conn.cursor() as cur:
+            cur.execute(CONSUME_SQL, permit)
+            accepted = cur.fetchone() is not None
+        result.send(accepted)
+
+
 class PublicPostgresPermitPrimitiveTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -177,6 +196,83 @@ class PublicPostgresPermitPrimitiveTests(unittest.TestCase):
             if process.is_alive():
                 process.terminate()
                 process.join(timeout=5)
+
+    def test_permit_that_expires_while_waiting_for_row_lock_is_rejected(self):
+        expiry = datetime.now(timezone.utc) + timedelta(seconds=5)
+        permit = self._new_permit(expires_at=expiry)
+        permit_id = permit[0]
+        lock_app = f"guardian-public-lock-{uuid.uuid4().hex}"
+        consume_app = f"guardian-public-waiter-{uuid.uuid4().hex}"
+        ctx = multiprocessing.get_context("spawn")
+        lock_ready_recv, lock_ready_send = ctx.Pipe(duplex=False)
+        release_recv, release_send = ctx.Pipe(duplex=False)
+        result_recv, result_send = ctx.Pipe(duplex=False)
+        locker = ctx.Process(
+            target=_hold_row_update_lock,
+            args=(_dsn(), permit_id, lock_app, lock_ready_send, release_recv),
+        )
+        consumer = ctx.Process(
+            target=_consume_in_named_process,
+            args=(_dsn(), permit, consume_app, result_send),
+        )
+        release_sent = False
+        try:
+            locker.start()
+            lock_ready_send.close()
+            release_recv.close()
+            self.assertTrue(lock_ready_recv.poll(10), "row-lock holder did not start")
+            self.assertTrue(lock_ready_recv.recv())
+
+            consumer.start()
+            result_send.close()
+
+            # Confirm the consumer statement has passed its initial checks and
+            # is waiting on the row lock before the permit expires.
+            deadline = time.monotonic() + 10
+            waiting = False
+            while time.monotonic() < deadline:
+                with psycopg.connect(_dsn()) as conn:
+                    row = conn.execute(
+                        """
+                        SELECT wait_event_type
+                          FROM pg_stat_activity
+                         WHERE application_name = %s
+                        """,
+                        (consume_app,),
+                    ).fetchone()
+                if row and row[0] == "Lock":
+                    waiting = True
+                    break
+                time.sleep(0.05)
+            self.assertTrue(waiting, "consumer never waited on the permit row lock")
+
+            while datetime.now(timezone.utc) <= expiry + timedelta(milliseconds=200):
+                time.sleep(0.05)
+
+            release_send.send(True)
+            release_sent = True
+            locker.join(timeout=10)
+            self.assertFalse(locker.is_alive(), "row-lock holder did not exit")
+            self.assertEqual(locker.exitcode, 0)
+
+            self.assertTrue(result_recv.poll(10), "consumer did not finish after lock release")
+            accepted = result_recv.recv()
+            consumer.join(timeout=10)
+            self.assertFalse(consumer.is_alive(), "consumer did not exit")
+            self.assertEqual(consumer.exitcode, 0)
+            self.assertFalse(
+                accepted,
+                "permit must be rejected when it expires while the UPDATE waits for a row lock",
+            )
+        finally:
+            if not release_sent and locker.is_alive():
+                release_send.send(True)
+            for process in (locker, consumer):
+                if process.is_alive():
+                    process.terminate()
+                    process.join(timeout=5)
+            for pipe in (lock_ready_recv, release_send, result_recv):
+                pipe.close()
 
     def test_twelve_processes_racing_for_one_permit_yield_one_winner(self):
         permit = self._new_permit()
