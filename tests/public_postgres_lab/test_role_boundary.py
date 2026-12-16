@@ -166,9 +166,16 @@ class PublicPostgresRoleBoundaryTests(unittest.TestCase):
                 """
             ).fetchall()
             self.assertEqual(len(roles), 3)
-            for name, is_superuser, bypass_rls, _can_login in roles:
+            role_attributes = {
+                name: (is_superuser, bypass_rls, can_login)
+                for name, is_superuser, bypass_rls, can_login in roles
+            }
+            for name, (is_superuser, bypass_rls, _can_login) in role_attributes.items():
                 self.assertFalse(is_superuser, f"{name} must not be superuser")
                 self.assertFalse(bypass_rls, f"{name} must not bypass RLS")
+            self.assertFalse(role_attributes["guardian_lab_table_owner"][2])
+            self.assertFalse(role_attributes["guardian_lab_fn_owner"][2])
+            self.assertTrue(role_attributes["guardian_lab_app"][2])
 
             table_owner = conn.execute(
                 "SELECT pg_get_userbyid(relowner) FROM pg_class WHERE oid = %s::regclass",
