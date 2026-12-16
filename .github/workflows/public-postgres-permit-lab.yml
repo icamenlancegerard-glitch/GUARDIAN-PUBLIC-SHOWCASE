@@ -1,0 +1,54 @@
+name: Public PostgreSQL Permit Primitive Lab
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/public-postgres-permit-lab.yml"
+      - "tests/public_postgres_lab/**"
+      - "docs/PUBLIC_CI_LAB.md"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/public-postgres-permit-lab.yml"
+      - "tests/public_postgres_lab/**"
+      - "docs/PUBLIC_CI_LAB.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-postgres-permit-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  postgres-permit-primitive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16.6-alpine
+        env:
+          POSTGRES_DB: guardian_public_lab
+          POSTGRES_USER: guardian_lab
+          POSTGRES_PASSWORD: disposable-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U guardian_lab -d guardian_public_lab"
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 20
+    env:
+      PG_DSN: postgresql://guardian_lab:disposable-ci-only@localhost:5432/guardian_public_lab
+    steps:
+      - name: Check out public showcase
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Show runtime versions
+        run: |
+          python3 --version
+          docker --version
+      - name: Install pinned test dependency
+        run: python3 -m pip install --disable-pip-version-check -r tests/public_postgres_lab/requirements.txt
+      - name: Run isolated PostgreSQL primitive tests
+        run: python3 -m unittest discover -s tests/public_postgres_lab -p "test_*.py" -v
