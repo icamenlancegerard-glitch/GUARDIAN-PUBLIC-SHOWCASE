@@ -1,6 +1,6 @@
 # Evidence and Validation Status
 
-**Status: research prototype. Evidence snapshot reviewed 2026-12-10.**
+**Status: research prototype. Private implementation evidence snapshot reviewed 2026-12-10; public showcase lab checkpoint updated 2026-12-16.**
 
 A passing test establishes only the behavior exercised by that test, against the exact revision and environment recorded below. CI success is not production security certification or an independent audit.
 
@@ -13,6 +13,33 @@ The private implementation repository `icamenlancegerard-glitch/the-guardian` ha
 Merged work includes PR #183 (A+B), #185 (C), #186 (D), #187 (E, separated-authority bootstrap) and the hardening PRs #191, #192 and #193. See [Test Evidence](TEST_EVIDENCE.md) for the exact tested revisions.
 
 **The latest `main` commit has no post-merge CI result** because the five push-triggered runs are recorded as failed, but job steps and logs are unavailable to establish why. Do not label this a billing failure or a code failure without further evidence; each merged head was tested before merge.
+
+## Public showcase PostgreSQL CI lab (separate from private implementation)
+
+The public showcase now contains a standalone synthetic PostgreSQL lab. It is
+not the private Guardian implementation and must not be represented as testing
+that implementation.
+
+- **Public repository:** `icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE`
+- **Public main commit:** `60c28aa487e86856c7e7b8b7a158d1c7dbd71db2`
+- **PostgreSQL:** 16.16 (`postgres:16.16-bookworm`)
+- **Python:** 3.12.16
+- **CI run:** [#49927367889](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/49927367889)
+- **Result:** 10 tests passed
+
+The public tests cover conditional one-use consumption, replay and exact binding,
+expiry, explicit rollback, client-process SIGKILL before commit, expiry during
+row-lock contention, a 12-process race, and a toy PostgreSQL role/function
+boundary. The toy role test does not enable RLS.
+
+See [Public CI Lab](../docs/PUBLIC_CI_LAB.md) for test details and
+[Independent Review Challenge](../docs/REVIEW_CHALLENGE.md) for reproducibility
+and reviewer questions.
+
+This result does not change the private implementation's evidence status
+above. It does not establish Guardian production security, cryptographic
+verification, provider delivery, exactly-once external effects, or an
+independent security audit.
 
 ## Publicly stated project status
 
