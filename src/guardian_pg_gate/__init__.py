@@ -58,7 +58,7 @@ def install_schema(conn: psycopg.Connection) -> None:
     """Install the reference schema using a database administrator connection.
 
     The caller owns the transaction. Commit after this call succeeds; rollback
-    if it raises. The migration creates three NOLOGIN group roles:
+    if it raises. The migration creates four NOLOGIN group roles:
     guardian_gate_table_owner, guardian_gate_function_owner, and
     guardian_gate_issuer / guardian_gate_executor. Login roles should be
     provisioned separately and granted membership in the appropriate group.
