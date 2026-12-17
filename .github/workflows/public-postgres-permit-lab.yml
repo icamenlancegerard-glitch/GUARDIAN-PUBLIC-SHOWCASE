@@ -77,6 +77,8 @@ jobs:
         run: |
           python --version
           python -c "import os, psycopg; conn = psycopg.connect(os.environ['PG_DSN']); print('PostgreSQL:', conn.execute('SHOW server_version').fetchone()[0]); conn.close()"
+      - name: Compile package, examples, and tests
+        run: python -m compileall -q src examples scripts tests/public_postgres_lab
       - name: Run isolated PostgreSQL lab and generate reports
         run: python scripts/run_public_lab.py --output-dir artifacts/public-lab-report
       - name: Publish Markdown report to job summary
