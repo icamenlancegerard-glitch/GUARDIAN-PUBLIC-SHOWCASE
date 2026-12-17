@@ -6,9 +6,9 @@ Guardian is an authorization and execution-enforcement architecture for AI agent
 
 The design separates an agent's ability to request an action from the protected system's authority to permit it. A model's confidence is not authorization. The final enforcement check belongs at the protected resource—not only in the application or tool that forwarded the request.
 
-This repository is the public developer evaluation surface: architecture documentation, a runnable synthetic PostgreSQL lab, adversarial regression tests, and reproducible CI evidence.
+This repository includes an installable PostgreSQL permit-gate reference package, a runnable synthetic lab, adversarial regression tests, a working same-database example, and reproducible CI evidence.
 
-## Start here
+## Start here\n\n**Install the reference package**\n\n```bash\npython -m pip install guardian-pg-gate\n```\n\nFor the repository checkout, use `python -m pip install -e .` and follow the [Quickstart](docs/QUICKSTART.md). The package provides a narrow PostgreSQL primitive—not a complete AI authorization service.
 
 **Run the public PostgreSQL lab**
 
@@ -64,7 +64,7 @@ AUDIT + RECONCILIATION
 
 The diagram describes the intended separation of responsibilities. It does not imply that every component is currently deployed as an integrated production service. In particular, the current public PostgreSQL lab is a standalone synthetic test harness, not the complete Guardian authorization lifecycle.
 
-## Developer documentation
+## Developer documentation\n\n- [Installable package API](src/guardian_pg_gate/__init__.py)\n- [Database schema and least-privilege roles](src/guardian_pg_gate/sql/install.sql)\n- [Same-database transaction example](examples/same_database_effect.py)
 
 - [Quickstart](docs/QUICKSTART.md)
 - [Architecture](docs/ARCHITECTURE.md)
