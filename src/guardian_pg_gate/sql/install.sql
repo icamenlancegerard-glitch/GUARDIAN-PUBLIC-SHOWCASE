@@ -51,7 +51,7 @@ GRANT INSERT (permit_id, action, target, params_sha256, expires_at),
       UPDATE (revoked_at),
       SELECT (permit_id, consumed_at, revoked_at)
     ON guardian_gate.permits TO guardian_gate_issuer;
-GRANT SELECT (permit_id, action, target, params_sha256, expires_at, consumed_at),
+GRANT SELECT (permit_id, action, target, params_sha256, expires_at, consumed_at, revoked_at),
       UPDATE (consumed_at)
     ON guardian_gate.permits TO guardian_gate_function_owner;
 REVOKE ALL ON guardian_gate.permits FROM PUBLIC, guardian_gate_executor;
