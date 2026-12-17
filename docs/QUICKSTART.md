@@ -20,21 +20,14 @@ cd GUARDIAN-PUBLIC-SHOWCASE
 
 ## 2. Start disposable PostgreSQL 16
 
-Using Docker:
+The repository includes a minimal Docker Compose service with a health check and no persistent volume:
 
 ```bash
-docker run --name guardian-public-postgres \
-  -e POSTGRES_DB=guardian_public_lab \
-  -e POSTGRES_USER=guardian_lab \
-  -e POSTGRES_PASSWORD=disposable-ci-only \
-  -p 5432:5432 -d postgres:16.16-bookworm
+docker compose up -d postgres
+docker compose ps
 ```
 
-Wait until PostgreSQL is ready:
-
-```bash
-docker exec guardian-public-postgres pg_isready -U guardian_lab -d guardian_public_lab
-```
+Wait until the service reports `healthy`. The database is exposed only on localhost at port 5432. If that port is already in use, stop the conflicting service before continuing.
 
 ## 3. Install the pinned test dependency
 
@@ -70,7 +63,7 @@ Expected recorded CI baseline: **17 tests**. Your local result may differ by Pos
 ## 6. Clean up
 
 ```bash
-docker rm -f guardian-public-postgres
+docker compose down
 deactivate
 ```
 
