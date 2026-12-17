@@ -61,7 +61,7 @@ CREATE ROLE my_action_executor LOGIN PASSWORD 'use-a-secret-manager';
 GRANT guardian_gate_executor TO my_action_executor;
 ```
 
-The example uses `PG_ISSUER_DSN` and `PG_EXECUTOR_DSN`. Keep the administrator DSN out of application processes.
+The examples use separate processes and credentials. The issuer never receives the executor credential, and the executor never receives the issuer or administrator credential. Keep the administrator DSN out of application processes.\n\nAfter installing the schema and creating the two login roles above, set `PG_ISSUER_DSN` and `PG_EXECUTOR_DSN` to their respective connection strings. Prepare the synthetic ledger table as administrator, then issue and consume a permit:\n\n```bash\npsql "$PG_DSN" -v ON_ERROR_STOP=1 -f examples/setup_demo.sql\npython examples/issue_demo_permit.py  # copy the printed UUID\nPERMIT_ID='PASTE_PRINTED_UUID' python examples/execute_demo_action.py\n```\n\nThe executor can insert into the demo ledger only after the PostgreSQL function accepts the exact action, target, parameter digest, expiry, and unused state. The permit update and ledger insert share one database transaction.
 
 ## 5. Configure the disposable test database
 
