@@ -2,11 +2,23 @@
 
 **Repository:** icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE  
 **Main branch:** `main`  
-**Current main commit:** `1333a3ae9fb6dfae5e7dfac0375e6689f058c367`  
+**Last verified main revision:** `103bd6b9181552b047e72789eae0911c7ef14425`  
 **PR #11:** [merged](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/pull/11)  
+**PR #12:** [merged](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/pull/12)  
 **Baseline date:** 2026-12-17
 
-## Post-merge CI result
+## Last verified main revision and CI evidence
+
+- **Last verified main revision:** `103bd6b9181552b047e72789eae0911c7ef14425`
+- **PR #12:** merged by squash merge.
+- **Latest validation:** [workflow run #67 — success](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50038447672)
+- **Tested PR merge ref:** `a76e79b2f5303529f49dbdbefca08fd07d196411`
+- **Report artifact:** [Markdown + JSON](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50038447672/artifacts/17108146279)
+- **Result:** 29 passed, 0 failed, 0 errors, 0 skipped; 7.2378 seconds.
+
+Run #67 was triggered by the pull-request event and tested PR #12's merge ref before squash merge. The subsequent post-merge push run #68 succeeded on exact main commit `103bd6b`. [Run #68](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50040099027) completed the PostgreSQL lab job and report artifact upload. Its scenario-level counts and runtime have not been independently inspected here; use the linked artifact before quoting them. The phrase “last verified” describes this evidence checkpoint, not a promise that the branch head cannot advance.
+
+## Historical PR #11 post-merge CI result
 
 - **Workflow:** Public PostgreSQL Permit Primitive Lab
 - **Run:** [#64 — successful](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50037656300)
@@ -17,7 +29,7 @@
 - **Results:** 29 passed, 0 failed, 0 errors, 0 skipped
 - **Scenario catalog:** all 29 discovered tests mapped; no stale catalog entries
 
-The run is attached to the merged `main` commit above. The uploaded report records that exact commit, runtime versions, duration, per-scenario expected and actual outcomes, and limitations. The CI job also completed compile checks, report publication, artifact upload, and container cleanup.
+Run #64 is historical evidence for PR #11's merged revision `1333a3a`. It is superseded as the latest validation by PR #12 run #67; do not attribute run #64 to current `main` commit `103bd6b`.
 
 ## Product surface now present
 
@@ -51,6 +63,11 @@ A passing test suite is evidence only for the assertions exercised against the e
 ## Repository state at this checkpoint
 
 - PR #11 is merged into `main`.
-- Post-merge CI run #64 is successful.
+- Post-merge CI run #68 on `103bd6b` is successful; run #64 is historical evidence.
 - Private Guardian repository was not modified.
 - No deployment was performed.
+
+
+## Current limitations
+
+The successful PR #12 validation covers the documented public lab assertions only. It is not a production-security guarantee, does not test the private Guardian repository, and does not establish exactly-once external effects or independent certification. A post-merge push-triggered CI run (#68) has been observed and succeeded for commit `103bd6b`.
