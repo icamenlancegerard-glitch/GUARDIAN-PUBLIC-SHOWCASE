@@ -125,7 +125,7 @@ CATALOG = {
         "threat": "The protected database effect fails after permit consumption but before commit.",
         "expected": "Both the protected effect and permit consumption roll back together.",
     },
-    "test_public_package.PublicPackageIntegrationTests.test_executor_role_cannot_read_table_but_can_call_gate": {
+    "test_public_package.PublicPackageIntegrationTests.test_executor_role_cannot_access_tables_and_uses_protected_action": {
         "id": "API-04", "scenario": "Executor role boundary",
         "threat": "An executor attempts direct access to the permit table.",
         "expected": "Direct table access is denied while the guarded consume function remains executable.",
@@ -144,6 +144,11 @@ CATALOG = {
         "id": "API-05", "scenario": "Dedicated non-login group roles",
         "threat": "The gate's issuer or executor permission groups have excessive database attributes.",
         "expected": "All four gate roles are NOLOGIN, non-superuser, and lack database/role creation and RLS bypass privileges.",
+    },
+    "test_public_package.PublicPackageIntegrationTests.test_protected_action_function_has_fixed_search_path_and_narrow_grants": {
+        "id": "API-12", "scenario": "Protected action enforcement boundary",
+        "threat": "An executor attempts to bypass the permit gate with direct ledger writes or invoke an unsafe protected action function.",
+        "expected": "The executor has no direct ledger INSERT privilege; only the fixed-action SECURITY DEFINER function is executable, with a dedicated owner, fixed search_path, and no PUBLIC EXECUTE.",
     },
     "test_public_package.PublicPackageIntegrationTests.test_package_function_has_fixed_search_path_and_narrow_grants": {
         "id": "API-09", "scenario": "Packaged SECURITY DEFINER configuration",
