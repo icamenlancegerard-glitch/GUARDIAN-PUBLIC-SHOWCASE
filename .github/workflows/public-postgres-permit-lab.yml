@@ -66,6 +66,7 @@ jobs:
     env:
       PG_DSN: postgresql://guardian_lab:disposable-ci-only@localhost:5432/guardian_public_lab
       PG_APP_DSN: postgresql://guardian_lab_app:disposable-app-only@localhost:5432/guardian_public_lab
+      SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Check out public showcase
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -83,6 +84,69 @@ jobs:
         run: python -m compileall -q src examples scripts tests/public_postgres_lab
       - name: Run isolated PostgreSQL lab and generate reports
         run: python scripts/run_public_lab.py --output-dir artifacts/public-lab-report
+      - name: Verify clean-room Git installation and protected-action example
+        shell: bash
+        run: |
+          set -euo pipefail
+          venv="$RUNNER_TEMP/guardian-clean-room"
+          python -m venv "$venv"
+          "$venv/bin/python" -m pip install --disable-pip-version-check "git+https://github.com/${GITHUB_REPOSITORY}.git@${SOURCE_REF}"
+
+          "$venv/bin/python" - <<'PY'
+          import os
+          import psycopg
+
+          with psycopg.connect(os.environ["PG_DSN"], autocommit=True) as conn:
+              conn.execute("CREATE DATABASE guardian_cleanroom")
+          PY
+
+          export PG_CLEANROOM_DSN="postgresql://guardian_lab:disposable-ci-only@localhost:5432/guardian_cleanroom"
+          PG_DSN="$PG_CLEANROOM_DSN" "$venv/bin/guardian-pg-gate" --version
+          PG_DSN="$PG_CLEANROOM_DSN" "$venv/bin/guardian-pg-gate" install
+
+          "$venv/bin/python" - <<'PY'
+          import os
+          import psycopg
+
+          with psycopg.connect(os.environ["PG_DSN"], autocommit=True) as conn:
+              conn.execute("CREATE ROLE guardian_cleanroom_issuer LOGIN PASSWORD 'cleanroom-issuer-only'")
+              conn.execute("CREATE ROLE guardian_cleanroom_executor LOGIN PASSWORD 'cleanroom-executor-only'")
+              conn.execute("GRANT guardian_gate_issuer TO guardian_cleanroom_issuer")
+              conn.execute("GRANT guardian_gate_executor TO guardian_cleanroom_executor")
+
+          with psycopg.connect(os.environ["PG_CLEANROOM_DSN"]) as conn:
+              with open("examples/setup_demo.sql", encoding="utf-8") as source:
+                  conn.execute(source.read(), prepare=False)
+          PY
+
+          export PG_ISSUER_DSN="postgresql://guardian_cleanroom_issuer:cleanroom-issuer-only@localhost:5432/guardian_cleanroom"
+          export PG_EXECUTOR_DSN="postgresql://guardian_cleanroom_executor:cleanroom-executor-only@localhost:5432/guardian_cleanroom"
+          permit_id="$("$venv/bin/python" examples/issue_demo_permit.py)"
+          test -n "$permit_id"
+          PERMIT_ID="$permit_id" "$venv/bin/python" examples/execute_demo_action.py
+
+          "$venv/bin/python" - <<'PY'
+          import os
+          import psycopg
+
+          with psycopg.connect(os.environ["PG_CLEANROOM_DSN"]) as conn:
+              count = conn.execute(
+                  "SELECT count(*) FROM guardian_gate_demo.ledger_entries WHERE reference = 'demo-001'"
+              ).fetchone()[0]
+              assert count == 1, f"expected exactly one protected ledger row, found {count}"
+          print("Clean-room package install, CLI schema installation, issuer, protected executor, and database effect: PASS")
+          PY
+
+          if PERMIT_ID="$permit_id" "$venv/bin/python" examples/execute_demo_action.py; then
+            echo "Replay unexpectedly succeeded" >&2
+            exit 1
+          else
+            echo "Consumed permit replay was rejected as expected."
+          fi
+          echo "## Clean-room package verification" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Installed the exact workflow source revision from Git into a new virtual environment." >> "$GITHUB_STEP_SUMMARY"
+          echo "- CLI, schema installation, separate issuer/executor credentials, protected write, and replay rejection passed." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Publish Markdown report to job summary
         if: always()
         shell: bash
