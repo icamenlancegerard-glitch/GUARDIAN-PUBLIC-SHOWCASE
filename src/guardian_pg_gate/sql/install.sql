@@ -25,8 +25,9 @@ ALTER ROLE guardian_gate_function_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATER
 ALTER ROLE guardian_gate_issuer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;
 ALTER ROLE guardian_gate_executor NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;
 
-SET ROLE guardian_gate_table_owner;
 CREATE SCHEMA IF NOT EXISTS guardian_gate AUTHORIZATION guardian_gate_table_owner;
+ALTER SCHEMA guardian_gate OWNER TO guardian_gate_table_owner;
+SET ROLE guardian_gate_table_owner;
 CREATE TABLE IF NOT EXISTS guardian_gate.permits (
     permit_id UUID PRIMARY KEY,
     action TEXT NOT NULL CHECK (length(action) > 0),
