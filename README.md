@@ -8,7 +8,15 @@ The design separates an agent's ability to request an action from the protected 
 
 This repository includes an installable PostgreSQL permit-gate reference package, a runnable synthetic lab, adversarial regression tests, a working same-database example, and reproducible CI evidence.
 
-## Start here\n\n**Install the reference package**\n\n```bash\npython -m pip install "git+https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE.git"\n```\n\nFor the repository checkout, use `python -m pip install -e .` and follow the [Quickstart](docs/QUICKSTART.md). The package provides a narrow PostgreSQL primitive—not a complete AI authorization service.
+## Start here
+
+**Install the reference package**
+
+```bash
+python -m pip install "git+https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE.git"
+```
+
+For the repository checkout, use `python -m pip install -e .` and follow the [Quickstart](docs/QUICKSTART.md). The package provides a narrow PostgreSQL primitive—not a complete AI authorization service.
 
 **Run the public PostgreSQL lab**
 
@@ -64,7 +72,13 @@ AUDIT + RECONCILIATION
 
 The diagram describes the intended separation of responsibilities. It does not imply that every component is currently deployed as an integrated production service. In particular, the current public PostgreSQL lab is a standalone synthetic test harness, not the complete Guardian authorization lifecycle.
 
-## Developer documentation\n\n- [Installable package API](src/guardian_pg_gate/__init__.py)\n- [Database schema and least-privilege roles](src/guardian_pg_gate/sql/install.sql)\n- [Demo database setup](examples/setup_demo.sql)\n- [Trusted issuer process](examples/issue_demo_permit.py)\n- [Restricted executor process](examples/execute_demo_action.py)
+## Developer documentation
+
+- [Installable package API](src/guardian_pg_gate/__init__.py)
+- [Database schema and least-privilege roles](src/guardian_pg_gate/sql/install.sql)
+- [Demo database setup](examples/setup_demo.sql)
+- [Trusted issuer process](examples/issue_demo_permit.py)
+- [Restricted executor process](examples/execute_demo_action.py)
 
 - [Quickstart](docs/QUICKSTART.md)
 - [Architecture](docs/ARCHITECTURE.md)
