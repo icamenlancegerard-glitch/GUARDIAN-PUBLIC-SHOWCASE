@@ -41,6 +41,14 @@ class SecurityDefinerHardeningTests(unittest.TestCase):
         # The CI service is disposable. These names are reserved for this lab.
         with psycopg.connect(admin_dsn(), autocommit=True) as conn:
             conn.execute(f"DROP SCHEMA IF EXISTS {SCHEMA} CASCADE")
+            app_exists = conn.execute(
+                "SELECT 1 FROM pg_roles WHERE rolname = %s", (APP_ROLE,)
+            ).fetchone()
+            if not app_exists:
+                conn.execute(
+                    f"CREATE ROLE {APP_ROLE} LOGIN NOSUPERUSER NOBYPASSRLS "
+                    "PASSWORD 'disposable-app-only'"
+                )
             conn.execute(f"DROP ROLE IF EXISTS {FN_OWNER}")
             conn.execute(f"DROP ROLE IF EXISTS {TABLE_OWNER}")
             conn.execute(
