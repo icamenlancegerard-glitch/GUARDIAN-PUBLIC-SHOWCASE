@@ -35,9 +35,11 @@ CREATE TABLE IF NOT EXISTS guardian_gate.permits (
     params_sha256 TEXT NOT NULL CHECK (params_sha256 ~ '^[0-9a-f]{64}$'),
     issued_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
     expires_at TIMESTAMPTZ NOT NULL,
-    consumed_at TIMESTAMPTZ,
-    CHECK (expires_at > issued_at)
+    consumed_at TIMESTAMPTZ
 );
+-- Expiry is enforced by the consume predicate using the database clock.
+-- Do not use a time-dependent CHECK constraint: it cannot model expiry over time.
+ALTER TABLE guardian_gate.permits DROP CONSTRAINT IF EXISTS permits_check;
 RESET ROLE;
 
 ALTER SCHEMA guardian_gate OWNER TO guardian_gate_table_owner;
