@@ -105,6 +105,41 @@ CATALOG = {
         "threat": "New functions inherit PUBLIC EXECUTE from unsafe default privileges.",
         "expected": "The function owner's schema default privileges do not grant PUBLIC EXECUTE.",
     },
+    "test_public_package.PublicPackageIntegrationTests.test_public_api_first_use_and_replay": {
+        "id": "API-01", "scenario": "Public API first use and replay",
+        "threat": "A consumer reuses a permit through the installable Python API.",
+        "expected": "The first matching consume call returns True; replay returns False.",
+    },
+    "test_public_package.PublicPackageIntegrationTests.test_public_api_rejects_action_target_and_parameter_mismatch": {
+        "id": "API-02", "scenario": "Public API exact binding",
+        "threat": "A caller changes action, target, or parameters after permit issuance.",
+        "expected": "Each mismatch is rejected and the original exact binding remains consumable.",
+    },
+    "test_public_package.PublicPackageIntegrationTests.test_public_api_rollback_preserves_permit_and_same_transaction_effect": {
+        "id": "API-03", "scenario": "Atomic same-database transaction",
+        "threat": "The protected database effect fails after permit consumption but before commit.",
+        "expected": "Both the protected effect and permit consumption roll back together.",
+    },
+    "test_public_package.PublicPackageIntegrationTests.test_executor_role_cannot_read_table_but_can_call_gate": {
+        "id": "API-04", "scenario": "Executor role boundary",
+        "threat": "An executor attempts direct access to the permit table.",
+        "expected": "Direct table access is denied while the guarded consume function remains executable.",
+    },
+    "test_public_package.PublicPackageIntegrationTests.test_issuer_and_executor_roles_are_non_login_and_unprivileged": {
+        "id": "API-05", "scenario": "Dedicated non-login group roles",
+        "threat": "The gate's issuer or executor permission groups have excessive database attributes.",
+        "expected": "All four gate roles are NOLOGIN, non-superuser, and lack database/role creation and RLS bypass privileges.",
+    },
+    "test_public_package.PublicPackageIntegrationTests.test_parameters_digest_is_stable_and_rejects_non_json_values": {
+        "id": "API-06", "scenario": "Deterministic parameter digest",
+        "threat": "Equivalent JSON mappings produce inconsistent digests or unsupported values are accepted.",
+        "expected": "Key order does not change the digest; non-JSON values are rejected.",
+    },
+    "test_public_package.PublicPackageIntegrationTests.test_expired_permit_is_rejected": {
+        "id": "API-07", "scenario": "Public API expiry",
+        "threat": "A caller attempts to consume an expired permit through the public API.",
+        "expected": "The database function rejects the expired permit.",
+    },
 }
 
 
