@@ -6,6 +6,11 @@ on:
       - ".github/workflows/public-postgres-permit-lab.yml"
       - "tests/public_postgres_lab/**"
       - "docs/PUBLIC_CI_LAB.md"
+      - "docs/QUICKSTART.md"
+      - "docs/REVIEW_CHALLENGE.md"
+      - "README.md"
+      - "evidence/STATUS.md"
+      - "evidence/TEST_EVIDENCE.md"
       - "docs/SECURITY_DEFINER_HARDENING.md"
   push:
     branches: [main]
@@ -13,6 +18,11 @@ on:
       - ".github/workflows/public-postgres-permit-lab.yml"
       - "tests/public_postgres_lab/**"
       - "docs/PUBLIC_CI_LAB.md"
+      - "docs/QUICKSTART.md"
+      - "docs/REVIEW_CHALLENGE.md"
+      - "README.md"
+      - "evidence/STATUS.md"
+      - "evidence/TEST_EVIDENCE.md"
       - "docs/SECURITY_DEFINER_HARDENING.md"
   workflow_dispatch:
 
