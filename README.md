@@ -23,7 +23,7 @@ For the repository checkout, use `python -m pip install -e .` and follow the [Qu
 - [Quickstart](docs/QUICKSTART.md) — prerequisites and copy-paste commands.
 - `docker compose up -d postgres` — start the disposable local database.
 - [Public CI Lab](docs/PUBLIC_CI_LAB.md) — test design, database behavior, and local execution.
-- [CI workflow history](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/workflows/457185769) — current runs publish a scenario-level report; [the pre-report baseline](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50031704380) passed 17/17 on commit `db216fd`.
+- [CI workflow history](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/workflows/457185769) — current runs publish a scenario-level report; [the latest report-backed run](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50037010408) passed 17/17 on commit `db216fd`.
 - [Test report format](docs/PUBLIC_CI_LAB.md#test-reports) — each run publishes scenario-level Markdown and JSON evidence as a downloadable workflow artifact.
 - [SECURITY DEFINER Hardening Kit](docs/SECURITY_DEFINER_HARDENING.md) — seven focused privilege-boundary probes.
 
@@ -42,7 +42,7 @@ The public lab is intentionally runnable without access to Guardian's private im
 | Role separation | Restricted application login cannot directly mutate protected test data |
 | SECURITY DEFINER hardening | Schema privileges, function ownership, fixed search path, grants, temp-object shadowing, and role escalation are probed |
 
-**Recorded public CI checkpoint:** PostgreSQL 16.16, Python 3.12.16, 17/17 tests passed. The test result belongs to the exact revision and environment in the linked workflow; rerun the workflow to verify the current checkout.
+**Recorded public CI checkpoint:** PostgreSQL 16.16, Python 3.12.16, 29/29 tests passed. The test result belongs to the exact revision and environment in the linked workflow; rerun the workflow to verify the current checkout.
 
 ## How the architecture works
 
