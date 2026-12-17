@@ -164,21 +164,13 @@ class PublicPackageIntegrationTests(unittest.TestCase):
             parameters_sha256({"not_json": object()})
 
     def test_expired_permit_is_rejected(self):
-        import uuid
-        permit_id = uuid.uuid4()
-        params = {"amount_minor": 1250, "currency": "PHP", "reference": "test-001"}
+        permit_id, params = self._issue()
         with psycopg.connect(admin_dsn()) as conn:
             conn.execute(
-                """
-                INSERT INTO guardian_gate.permits
-                    (permit_id, action, target, params_sha256, expires_at)
-                VALUES (%s, %s, %s, %s, %s)
-                """,
-                (
-                    permit_id, "ledger.credit", "synthetic-account-001",
-                    parameters_sha256(params),
-                    datetime.now(timezone.utc) - timedelta(seconds=5),
-                ),
+                "UPDATE guardian_gate.permits "
+                "SET expires_at = clock_timestamp() - interval '5 seconds' "
+                "WHERE permit_id = %s",
+                (permit_id,),
             )
             self.assertFalse(consume_permit(
                 conn, permit_id=permit_id, action="ledger.credit",
