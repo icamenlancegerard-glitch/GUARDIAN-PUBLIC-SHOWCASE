@@ -49,8 +49,15 @@ class SecurityDefinerHardeningTests(unittest.TestCase):
                     f"CREATE ROLE {APP_ROLE} LOGIN NOSUPERUSER NOBYPASSRLS "
                     "PASSWORD 'disposable-app-only'"
                 )
-            conn.execute(f"DROP ROLE IF EXISTS {FN_OWNER}")
-            conn.execute(f"DROP ROLE IF EXISTS {TABLE_OWNER}")
+            # Remove role-owned objects and default-privilege entries left
+            # by earlier runs before dropping the dedicated lab roles.
+            for role in (FN_OWNER, TABLE_OWNER):
+                exists = conn.execute(
+                    "SELECT 1 FROM pg_roles WHERE rolname = %s", (role,)
+                ).fetchone()
+                if exists:
+                    conn.execute(f"DROP OWNED BY {role}")
+                    conn.execute(f"DROP ROLE {role}")
             conn.execute(
                 f"CREATE ROLE {TABLE_OWNER} NOLOGIN NOSUPERUSER NOCREATEDB "
                 "NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS"
