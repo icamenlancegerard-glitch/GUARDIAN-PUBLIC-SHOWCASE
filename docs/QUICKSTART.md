@@ -43,7 +43,27 @@ On Windows PowerShell, activate with:
 .venv\Scripts\Activate.ps1
 ```
 
-## 4. Install the permit gate schema\n\nThe schema installer creates the `guardian_gate` schema, a permit table, and four restricted NOLOGIN group roles. Run it only against a dedicated database using a database administrator account:\n\n```bash\nexport PG_DSN='postgresql://postgres:YOUR_PASSWORD@localhost:5432/guardian_public_lab'\nguardian-pg-gate install\n```\n\nProvision separate login roles for your trusted issuer and executor services, then grant the matching group role. Do not give the executor the issuer role:\n\n```sql\nCREATE ROLE my_permit_issuer LOGIN PASSWORD 'use-a-secret-manager';\nGRANT guardian_gate_issuer TO my_permit_issuer;\nCREATE ROLE my_action_executor LOGIN PASSWORD 'use-a-secret-manager';\nGRANT guardian_gate_executor TO my_action_executor;\n```\n\nThe example uses `PG_ISSUER_DSN` and `PG_EXECUTOR_DSN`. Keep the administrator DSN out of application processes.\n\n## 5. Configure the disposable test database
+## 4. Install the permit gate schema
+
+The schema installer creates the `guardian_gate` schema, a permit table, and four restricted NOLOGIN group roles. Run it only against a dedicated database using a database administrator account:
+
+```bash
+export PG_DSN='postgresql://postgres:YOUR_PASSWORD@localhost:5432/guardian_public_lab'
+guardian-pg-gate install
+```
+
+Provision separate login roles for your trusted issuer and executor services, then grant the matching group role. Do not give the executor the issuer role:
+
+```sql
+CREATE ROLE my_permit_issuer LOGIN PASSWORD 'use-a-secret-manager';
+GRANT guardian_gate_issuer TO my_permit_issuer;
+CREATE ROLE my_action_executor LOGIN PASSWORD 'use-a-secret-manager';
+GRANT guardian_gate_executor TO my_action_executor;
+```
+
+The example uses `PG_ISSUER_DSN` and `PG_EXECUTOR_DSN`. Keep the administrator DSN out of application processes.
+
+## 5. Configure the disposable test database
 
 ```bash
 export PG_DSN='postgresql://guardian_lab:disposable-ci-only@localhost:5432/guardian_public_lab'
@@ -58,7 +78,7 @@ The test fixtures create the restricted lab application role and the dedicated S
 python scripts/run_public_lab.py --output-dir artifacts/public-lab-report
 ```
 
-The runner prints the test output and writes `artifacts/public-lab-report/report.md` plus `report.json`. The JSON includes per-scenario status, expected and actual outcomes, runtime metadata, and explicit scope limitations. Expected recorded baseline: **17 tests**. Your local result may differ by PostgreSQL build, operating system, or runtime.
+The runner prints the test output and writes `artifacts/public-lab-report/report.md` plus `report.json`. The JSON includes per-scenario status, expected and actual outcomes, runtime metadata, and explicit scope limitations. Expected recorded baseline: **25 tests**. Your local result may differ by PostgreSQL build, operating system, or runtime.
 
 ## 7. Clean up
 
