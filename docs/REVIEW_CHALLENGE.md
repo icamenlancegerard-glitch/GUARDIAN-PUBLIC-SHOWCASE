@@ -1,76 +1,76 @@
-# Public PostgreSQL Lab — Reproduction and Adversarial Test Guide
+# Public PostgreSQL Lab — Reproduction and Adversarial Review Challenge
 
 ## Purpose
 
-This guide gives developers a direct path to run the public synthetic PostgreSQL lab, inspect its assertions, and try to falsify the narrow behaviors it tests.
+This is an invitation to independently falsify a narrow PostgreSQL reference implementation. The repository is a synthetic public lab; it does not import or test Guardian's private implementation.
 
-The lab is standalone. It does not import or test Guardian's private implementation.
+Please focus on concrete bypasses and test defects—not endorsements, product feedback, or assumptions that a green CI run is a security certification.
 
-## Reproducible checkpoint
+## Exact reproducible checkpoint
 
-- Repository: `icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE`
-- Main checkpoint: `351b788870514371cc6460f5974dd07809d7c0ba`
-- Tested PR head: `bad7c712a9e800b4142f0821e8a1e3e0e2bb0a1a`
-- PostgreSQL image: `postgres:16.16-bookworm`
-- Python: `3.12.16`
-- Dependency: `psycopg[binary]==3.2.6`
-- CI run #11: [17/17 passed](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50027666407)
-- CI run #12: [17/17 passed](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50028030444)
+- **Repository:** icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE
+- **Main commit:** 705c34da42e1540aa293f624ef8d696075edac7a
+- **Post-merge CI:** [run #74 — success](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50043591255)
+- **Environment:** PostgreSQL 16.16; Python 3.12.16
+- **Result:** 29/29 lab tests passed; 7.200 seconds.
+- **Clean-room package smoke test:** passed on the same main commit.
+- **Report artifact:** [Markdown + JSON](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50043591255/artifacts/17110072030)
 
-For copy-paste setup, use the [Quickstart](QUICKSTART.md).
+For setup, use the [Quickstart](QUICKSTART.md) and [Public CI Lab](PUBLIC_CI_LAB.md). The CI workflow creates a disposable PostgreSQL service and synthetic credentials.
 
-## Behaviors under test
+## Core question
 
-1. A conditional database UPDATE allows only one successful consumption of a synthetic permit.
-2. Replays and wrong action, target, or parameter digest are rejected.
-3. Expired permits are rejected.
-4. Explicit rollback leaves a permit available for a later valid consumption.
-5. A client process killed before COMMIT leaves its open transaction to be rolled back when PostgreSQL detects the disconnected session.
-6. A permit that expires while waiting on a row lock is rejected after the lock is released.
-7. Twelve independent processes racing for one permit produce one winner.
-8. A restricted application login cannot directly read or mutate the protected toy table.
-9. The application login can execute only the narrowly granted SECURITY DEFINER function.
-10. The function uses a fixed search path and protected ownership/grants; temporary-object shadowing does not redirect its schema-qualified table operation.
-11. The application login cannot create objects in the protected schema, replace the function, assume owner roles, or inherit PUBLIC EXECUTE through the tested default privileges.
+**Can a restricted executor cause a protected database effect without using the narrowly authorized action function, or alter the authorization state directly?**
 
-The test suite contains 17 assertions/tests across the atomic permit, role-boundary, and SECURITY DEFINER groups. The list above describes behavior categories, not a one-to-one test count.
+The intended boundary is deliberately narrow:
 
-## Attack surface to inspect
+1. A trusted issuer creates a permit.
+2. The executor receives no direct table privileges on the permit store or protected synthetic ledger.
+3. The executor can call one fixed-action SECURITY DEFINER function.
+4. That function validates the parameter digest, consumes the matching unexpired/unrevoked permit, and writes the synthetic ledger effect in the same PostgreSQL transaction.
+5. Reusing the consumed permit is rejected.
 
-- Can two independent clients both consume the same permit?
-- Can an expired permit pass after waiting on a row lock?
-- Can action, target, or parameter data be substituted?
-- Can the restricted login access or mutate the backing table directly?
-- Can it create objects in the protected schema or replace/reassign the guarded function?
-- Can temporary objects influence the function's table resolution?
-- Are function ownership, search path, grants, and role membership narrower than the test assumes?
-- Does cleanup remain repeatable after a prior test run?
-- Does behavior change on another PostgreSQL release or under a different isolation level?
+This is a database primitive demonstration, not a complete AI authorization service.
 
-These are concrete test directions. A question listed here is not automatically a verified property; inspect the corresponding test and implementation before drawing a conclusion.
+## Existing adversarial coverage
 
-## Boundaries
+- tests/public_postgres_lab/test_atomic_permit.py — atomic first-use/replay, binding, expiry, rollback, lock-wait expiry, and concurrent-consumer behavior.
+- tests/public_postgres_lab/test_public_package.py — package API, issuer/executor separation, protected synthetic action, direct executor ledger INSERT denial, narrow function grants, and transactional effect.
+- tests/public_postgres_lab/test_role_boundary.py — restricted application role cannot directly read or update its synthetic permit table.
+- tests/public_postgres_lab/test_security_definer_hardening.py — direct SELECT, INSERT, UPDATE, and DELETE denial plus schema/function ownership, grants, temporary-object shadowing, and role escalation probes.
 
-The lab does not establish:
+The package executor's direct ledger INSERT check and the separate four-operation hardening test use different synthetic schemas/roles. Please preserve that distinction when reporting results.
 
-- Guardian's private schema, roles, migrations, functions, or full lifecycle.
-- Ed25519 verification, signing-key custody, issuer authentication, or policy correctness.
-- RLS policy correctness (the public toy role-boundary table does not enable RLS).
-- Database-server crash recovery, storage failure, failover, or power-loss behavior.
-- Resistance to a PostgreSQL superuser, DBA, compromised host, or compromised trust root.
-- Real provider delivery, external idempotency, reconciliation, or exactly-once external effects.
-- Production deployment security, certification, or universal bypass resistance.
+## Questions for reviewers
 
-A passing run applies only to the exact public code, tests, runtime, and database version recorded above.
+1. Can the executor reach the ledger or permit data through an untested privilege, ownership, role-membership, or schema path?
+2. Can the executor bypass the fixed action function through another callable function, inherited privilege, PUBLIC grant, or object-resolution behavior?
+3. Does the SECURITY DEFINER function remain safe under the actual owner attributes, fixed search path, schema qualification, and default privileges?
+4. Are there transaction, isolation-level, lock-wait, rollback, or concurrent-call cases where a protected effect occurs without a durable one-time permit consumption—or vice versa?
+5. Can malformed parameters, digest confusion, duplicate references, or unexpected SQL values create an effect that the test suite does not anticipate?
+6. Are the tests independent of order, repeatable after partial setup, and capable of detecting a deliberately weakened grant?
+7. Does the clean-room install test accurately install the source revision under test, including in a fork-based pull request?
 
-## Report a reproducible defect
+## Known limits — explicitly out of scope
 
-Open a [repository issue](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/issues/new) with:
+- Guardian's private schema, roles, migrations, keys, policy engine, APIs, and deployment.
+- Ed25519 signature verification, issuer identity authentication, or production key custody in this public lab.
+- RLS policy correctness; the public reference schema does not enable RLS.
+- PostgreSQL superuser/DBA, host, operating-system, migration-pipeline, or trust-root compromise.
+- PostgreSQL server crash recovery, storage failure, failover, or power-loss behavior.
+- External provider delivery, provider idempotency, reconciliation, or exactly-once effects across third-party systems.
+- Production deployment readiness, certification, or universal bypass resistance.
+
+A green run means only that the listed assertions passed against the exact code, runtime, and PostgreSQL version. It does not establish that every bypass is impossible.
+
+## Report a reproducible finding
+
+Open a [repository issue](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/issues/new) and include:
 
 - Exact commit SHA and PostgreSQL version.
 - The smallest reproduction or failing test.
 - Expected behavior versus observed behavior.
-- Sanitized output.
-- Whether the issue is a test defect, PostgreSQL behavior, or a limitation in the demonstrated pattern.
+- Sanitized logs and relevant SQL.
+- Whether the finding is a code flaw, a test flaw, a PostgreSQL behavior, or an out-of-scope assumption.
 
-Never include credentials, private Guardian source, private logs, production data, or third-party secrets.
+Do not include credentials, private Guardian source, private logs, production data, or third-party secrets.
