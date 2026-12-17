@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/public-postgres-permit-lab.yml"
       - "tests/public_postgres_lab/**"
+      - "scripts/run_public_lab.py"
       - "docs/PUBLIC_CI_LAB.md"
       - "docs/QUICKSTART.md"
       - "docs/REVIEW_CHALLENGE.md"
@@ -18,6 +19,7 @@ on:
     paths:
       - ".github/workflows/public-postgres-permit-lab.yml"
       - "tests/public_postgres_lab/**"
+      - "scripts/run_public_lab.py"
       - "docs/PUBLIC_CI_LAB.md"
       - "docs/QUICKSTART.md"
       - "docs/REVIEW_CHALLENGE.md"
@@ -69,22 +71,23 @@ jobs:
         run: |
           python --version
           python -c "import os, psycopg; conn = psycopg.connect(os.environ['PG_DSN']); print('PostgreSQL:', conn.execute('SHOW server_version').fetchone()[0]); conn.close()"
-      - name: Run isolated PostgreSQL primitive tests
+      - name: Run isolated PostgreSQL lab and generate reports
+        run: python scripts/run_public_lab.py --output-dir artifacts/public-lab-report
+      - name: Publish Markdown report to job summary
+        if: always()
         shell: bash
         run: |
-          set -o pipefail
-          python -m unittest discover -s tests/public_postgres_lab -p "test_*.py" -v 2>&1 | tee /tmp/public-lab-tests.log
-          test_status=${PIPESTATUS[0]}
-          {
-            echo "## Public PostgreSQL lab"
-            echo
-            echo "- Commit: `${GITHUB_SHA}`"
-            echo "- PostgreSQL: `postgres:16.16-bookworm`"
-            echo "- Python: `3.12.16`"
-            echo
-            echo '### Test output'
-            echo '```text'
-            cat /tmp/public-lab-tests.log
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          exit "$test_status"
+          if [ -f artifacts/public-lab-report/report.md ]; then
+            cat artifacts/public-lab-report/report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## Public PostgreSQL Lab" >> "$GITHUB_STEP_SUMMARY"
+            echo "Report generation did not produce an output file." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload machine-readable and Markdown reports
+        if: always()
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08
+        with:
+          name: public-postgres-lab-report
+          path: artifacts/public-lab-report/
+          if-no-files-found: warn
+          retention-days: 30
