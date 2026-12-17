@@ -31,10 +31,10 @@ The tests are grouped into four areas:
 
 - **Atomic permit primitive (7):** first consumption, replay rejection, exact action/target/parameter binding, expiry, explicit rollback, client-process SIGKILL before commit, expiry during row-lock contention, and a 12-process race.
 - **Database role boundary (3):** restricted application access through a guarded function and denial of direct access to the toy permit table.
-- **Installable package integration (9):** public API first-use/replay, exact binding, same-transaction rollback, executor role boundary, restricted group roles, deterministic parameter hashing, and expiry.
+- **Installable package integration (10):** public API first-use/replay, exact binding, same-transaction rollback, executor role boundary, restricted group roles, deterministic parameter hashing, and expiry.
 - **SECURITY DEFINER hardening (7):** protected schema privileges, function replacement/drop/ownership denial, temporary-object shadowing, fixed search path and grants, direct table privilege denial, owner-role separation, and default privilege behavior.
 
-The current suite contains 26 tests across the original 17 PostgreSQL primitive and hardening scenarios plus nine package integration scenarios.
+The current suite contains 27 tests across the original 17 PostgreSQL primitive and hardening scenarios plus ten package integration scenarios.
 
 The central operation is one conditional `UPDATE ... WHERE consumed_at IS NULL ... RETURNING` statement. PostgreSQL row locking and predicate re-evaluation make the update atomic for the tested scenario. The lock-contention test checks that the expiry predicate is evaluated against the database clock after a blocked update resumes.
 
