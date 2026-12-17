@@ -122,7 +122,7 @@ class PublicPackageIntegrationTests(unittest.TestCase):
                 conn, action="ledger.credit", target="issuer-role-test",
                 parameters=params, expires_at=expiry,
             )
-        with psycopg.connect(admin_dsn()) as conn:
+        with psycopg.connect(admin_dsn(), autocommit=True) as conn:
             conn.execute("SET ROLE guardian_gate_executor")
             with self.assertRaises(psycopg.errors.InsufficientPrivilege):
                 issue_permit(
