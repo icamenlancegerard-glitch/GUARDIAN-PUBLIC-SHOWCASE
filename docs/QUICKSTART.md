@@ -91,7 +91,7 @@ The test fixtures create the restricted lab application role and the dedicated S
 python scripts/run_public_lab.py --output-dir artifacts/public-lab-report
 ```
 
-The runner prints the test output and writes `artifacts/public-lab-report/report.md` plus `report.json`. The JSON includes per-scenario status, expected and actual outcomes, runtime metadata, and explicit scope limitations. Expected recorded baseline: **28 tests**. Your local result may differ by PostgreSQL build, operating system, or runtime.
+The runner prints the test output and writes `artifacts/public-lab-report/report.md` plus `report.json`. The JSON includes per-scenario status, expected and actual outcomes, runtime metadata, and explicit scope limitations. Expected recorded baseline: **29 tests**. Your local result may differ by PostgreSQL build, operating system, or runtime.
 
 ## 7. Clean up
 
