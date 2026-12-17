@@ -8,8 +8,8 @@
 
 ## Latest CI result
 
-- **Workflow run #?**: [28/28 tests passed; report outcome PASS](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50036194108)
-- **Report artifact:** [Markdown + JSON evidence ZIP](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50035517992/artifacts/17107581747)
+- **CI run:** [28/28 tests passed; report outcome PASS](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50036194108)
+- **Report artifact:** [Markdown + JSON evidence ZIP](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50036194108/artifacts/17107581747)
 - **PostgreSQL:** 16.16 (postgres:16.16-bookworm)
 - **Python:** 3.12.16
 - **Runtime:** 8.395 seconds for 28 tests
@@ -22,11 +22,12 @@ This run compiled the package, examples, scripts, and tests; executed all 28 Pos
 The branch adds guardian-pg-gate 0.1.0, an installable Python package with:
 - A PostgreSQL schema installer and separate NOLOGIN roles for table ownership, SECURITY DEFINER function ownership, permit issuance, and permit execution.
 - issue_permit() for a credential restricted to permit issuance.
-- consume_permit() for a credential restricted to the guarded PostgreSQL function.\n- revoke_permit() for issuer-only revocation of unconsumed permits.
+- consume_permit() for a credential restricted to the guarded PostgreSQL function.
+- revoke_permit() for issuer-only revocation of unconsumed permits.
 - Deterministic Python JSON parameter hashing.
 - Caller-controlled transactions; the package does not commit behind the caller's back.
 - Separate issuer and executor examples using separate connection credentials.
-- Separate issuer and executor examples using separate connection credentials.\n- A same-database example where permit consumption and the protected INSERT commit or roll back together.
+- A same-database example where permit consumption and the protected INSERT commit or roll back together.
 
 ## Test inventory
 
