@@ -33,7 +33,7 @@ def _consume_gate_worker(dsn, permit_id, parameters, barrier, output):
     try:
         barrier.wait(timeout=15)
         with psycopg.connect(dsn) as conn:
-            conn.execute("SET ROLE guardian_gate_executor")
+            conn.execute("SET ROLE guardian_gate_function_owner")
             accepted = consume_permit(
                 conn,
                 permit_id=permit_id,
@@ -186,8 +186,9 @@ class PublicPackageIntegrationTests(unittest.TestCase):
                     conn, action="ledger.credit", target="executor-must-not-issue",
                     parameters=params, expires_at=expiry,
                 )
+        with psycopg.connect(admin_dsn()) as admin:
             self.assertTrue(consume_permit(
-                conn, permit_id=permit_id, action="ledger.credit",
+                admin, permit_id=permit_id, action="ledger.credit",
                 target="issuer-role-test", parameters=params,
             ))
 
@@ -200,10 +201,13 @@ class PublicPackageIntegrationTests(unittest.TestCase):
             self.assertFalse(revoke_permit(conn, permit_id=permit_id))
         with psycopg.connect(admin_dsn(), autocommit=True) as conn:
             conn.execute("SET ROLE guardian_gate_executor")
-            self.assertFalse(consume_permit(
-                conn, permit_id=permit_id, action="ledger.credit",
-                target="synthetic-account-001", parameters=params,
-            ))
+            self.assertFalse(conn.execute(
+                "SELECT guardian_gate.apply_demo_credit(%s, %s, %s, %s)",
+                (
+                    permit_id, "synthetic-account-001",
+                    parameters_json(params), parameters_sha256(params),
+                ),
+            ).fetchone()[0])
             with self.assertRaises(psycopg.errors.InsufficientPrivilege):
                 revoke_permit(conn, permit_id=permit_id)
 
@@ -268,6 +272,7 @@ class PublicPackageIntegrationTests(unittest.TestCase):
                 """
                 SELECT p.prosecdef, p.proconfig,
                        pg_get_userbyid(p.proowner),
+                       has_function_privilege('guardian_gate_function_owner', p.oid, 'EXECUTE'),
                        has_function_privilege('guardian_gate_executor', p.oid, 'EXECUTE'),
                        EXISTS (
                            SELECT 1
@@ -285,7 +290,8 @@ class PublicPackageIntegrationTests(unittest.TestCase):
         self.assertIn("search_path=pg_catalog, pg_temp", row[1] or [])
         self.assertEqual(row[2], "guardian_gate_function_owner")
         self.assertTrue(row[3])
-        self.assertFalse(row[4], "PUBLIC must not have EXECUTE")
+        self.assertFalse(row[4], "executor must not call the low-level consume function directly")
+        self.assertFalse(row[5], "PUBLIC must not have EXECUTE")
 
     def test_protected_action_function_has_fixed_search_path_and_narrow_grants(self):
         with psycopg.connect(admin_dsn()) as conn:
