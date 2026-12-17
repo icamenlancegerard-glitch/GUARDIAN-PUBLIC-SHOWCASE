@@ -320,15 +320,15 @@ This public repository now contains a small installable PostgreSQL reference imp
 - **Package:** guardian-pg-gate 0.1.0
 - **Repository:** icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE
 - **PR:** #11; open and unmerged.
-- **Verified code head:** abac665040601519344c38c944b21b17e7de2feb
-- **CI run:** [27/27 tests passed; report outcome PASS](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50035517992)
-- **Report artifact:** [Markdown and JSON report](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50035517992/artifacts/17106331842)
+- **Verified code head:** 3ef93faf311d662a97fa98192b49a21a666a99dd
+- **CI run:** [28/28 tests passed; report outcome PASS](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50036194108)
+- **Report artifact:** [Markdown and JSON report](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50036194108/artifacts/17107581747)
 - **Environment:** PostgreSQL 16.16; Python 3.12.16.
-- **Execution time:** 8.164 seconds for 27 tests.
+- **Execution time:** 8.395 seconds for 28 tests.
 - **Artifact retention:** 30 days.
 
-The package exposes issue_permit(), consume_permit(), and parameters_sha256(). It installs separate NOLOGIN roles for table ownership, SECURITY DEFINER function ownership, permit issuance, and permit execution. The executor role cannot directly read or modify the permit table; it can invoke the narrowly granted database function. Issuer and executor sample processes use separate credentials.
+The package exposes issue_permit(), consume_permit(), revoke_permit(), and parameters_sha256(). It installs separate NOLOGIN roles for table ownership, SECURITY DEFINER function ownership, permit issuance, and permit execution. The executor role cannot directly read or modify the permit table; it can invoke the narrowly granted database function. The issuer can create and revoke unconsumed permits but cannot alter their action, target, parameter digest, or consumed state. Issuer and executor sample processes use separate credentials.
 
-The tests include first-use/replay rejection, exact action/target/parameter binding, expiry, rollback behavior, issuer/executor privilege separation, function owner/search_path/PUBLIC EXECUTE checks, and a 12-process concurrent race against the packaged database function. A separate example demonstrates that permit consumption and a protected PostgreSQL INSERT share one transaction and therefore roll back together.
+The tests include first-use/replay rejection, exact action/target/parameter binding, expiry, rollback behavior, issuer/executor privilege separation, issuer-only revocation, function owner/search_path/PUBLIC EXECUTE checks, and a 12-process concurrent race against the packaged database function. A separate example demonstrates that permit consumption and a protected PostgreSQL INSERT share one transaction and therefore roll back together.
 
 **Boundaries:** this is a reference primitive, not the full Guardian service. It does not establish Ed25519 signature verification, issuer identity authentication, RLS correctness, production key custody, protection against DBAs/superusers/host compromise, server crash recovery, provider idempotency, exactly-once external effects, production readiness, or independent certification. External side effects are not atomic with this PostgreSQL transaction.
