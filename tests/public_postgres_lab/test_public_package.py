@@ -14,6 +14,7 @@ from guardian_pg_gate import (
     install_schema,
     issue_permit,
     parameters_sha256,
+    revoke_permit,
 )
 
 
@@ -152,6 +153,22 @@ class PublicPackageIntegrationTests(unittest.TestCase):
                 conn, permit_id=permit_id, action="ledger.credit",
                 target="issuer-role-test", parameters=params,
             ))
+
+
+    def test_issuer_can_revoke_but_executor_cannot_and_revoked_permit_is_rejected(self):
+        permit_id, params = self._issue()
+        with psycopg.connect(admin_dsn()) as conn:
+            conn.execute("SET ROLE guardian_gate_issuer")
+            self.assertTrue(revoke_permit(conn, permit_id=permit_id))
+            self.assertFalse(revoke_permit(conn, permit_id=permit_id))
+        with psycopg.connect(admin_dsn(), autocommit=True) as conn:
+            conn.execute("SET ROLE guardian_gate_executor")
+            self.assertFalse(consume_permit(
+                conn, permit_id=permit_id, action="ledger.credit",
+                target="synthetic-account-001", parameters=params,
+            ))
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                revoke_permit(conn, permit_id=permit_id)
 
     def test_issuer_and_executor_roles_are_non_login_and_unprivileged(self):
         with psycopg.connect(admin_dsn()) as conn:
