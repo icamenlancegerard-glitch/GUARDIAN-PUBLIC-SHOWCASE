@@ -155,6 +155,31 @@ class PublicPackageIntegrationTests(unittest.TestCase):
             self.assertFalse(row[4], row[0])
             self.assertFalse(row[5], row[0])
 
+    def test_package_function_has_fixed_search_path_and_narrow_grants(self):
+        with psycopg.connect(admin_dsn()) as conn:
+            row = conn.execute(
+                """
+                SELECT p.prosecdef, p.proconfig,
+                       pg_get_userbyid(p.proowner),
+                       has_function_privilege('guardian_gate_executor', p.oid, 'EXECUTE'),
+                       EXISTS (
+                           SELECT 1
+                             FROM aclexplode(
+                                 COALESCE(p.proacl, acldefault('f', p.proowner))
+                             ) acl
+                            WHERE acl.grantee = 0
+                              AND acl.privilege_type = 'EXECUTE'
+                       )
+                  FROM pg_proc p
+                 WHERE p.oid = 'guardian_gate.consume_permit(uuid,text,text,text)'::regprocedure
+                """
+            ).fetchone()
+        self.assertTrue(row[0])
+        self.assertIn("search_path=pg_catalog, pg_temp", row[1] or [])
+        self.assertEqual(row[2], "guardian_gate_function_owner")
+        self.assertTrue(row[3])
+        self.assertFalse(row[4], "PUBLIC must not have EXECUTE")
+
     def test_parameters_digest_is_stable_and_rejects_non_json_values(self):
         self.assertEqual(
             parameters_sha256({"b": 2, "a": 1}),
