@@ -285,7 +285,7 @@ The original public PostgreSQL primitive lab passed 17 tests before the installa
 
 These historical runs cover the synthetic public lab only. They do not test the private Guardian implementation.
 
-## Public showcase — current post-merge baseline (2026-12-17)
+## Public showcase — PR #11 historical baseline (2026-12-17)
 
 This is the current verified baseline for the separate public repository. It is not evidence about the private Guardian implementation.
 
@@ -306,3 +306,19 @@ The successful job completed all listed steps: container initialization, checkou
 The 29 scenarios cover the atomic permit primitive, replay and exact binding, expiry including lock wait, rollback, client-process termination, concurrent races, role boundaries, SECURITY DEFINER hardening, package API integration, issuer/executor separation, issuer-only revocation, and the same-database transaction example.
 
 **Boundaries:** this is a synthetic public reference implementation, not the private Guardian service or a complete authorization system. It does not establish Ed25519 verification, issuer identity authentication, RLS correctness, production key custody, resistance to DBA/superuser/host compromise, PostgreSQL server crash recovery, provider idempotency, reconciliation, exactly-once external effects, production readiness, or independent certification. The client SIGKILL test is not a database-server crash test. External side effects are not atomic with the PostgreSQL transaction.
+
+
+## Public showcase — PR #12 validation and current main checkpoint (2026-12-17)
+
+- **Current main commit:** `103bd6b9181552b047e72789eae0911c7ef14425`
+- **PR #12:** [merged](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/pull/12)
+- **PR #12 head:** `d696c472a4ae1666865d212376adaf8bca417dee`
+- **Validation:** [workflow run #67 — success](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50038447672)
+- **Tested merge ref:** `a76e79b2f5303529f49dbdbefca08fd07d196411`
+- **Report artifact:** [Markdown + JSON](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50038447672/artifacts/17108146279)
+- **Environment:** PostgreSQL 16.16; Python 3.12.16
+- **Results:** 29 passed, 0 failed, 0 errors, 0 skipped
+- **Runtime:** 7.2378 seconds
+- **Catalog:** zero unmapped tests; zero stale entries
+
+Run #67 was a pull-request validation on PR #12's merge ref, not a post-merge push run on `103bd6b`. The test run succeeded, and PR #12 is merged. A separate push-triggered run on the exact new main commit has not been observed. This is a synthetic public showcase only; it does not test private Guardian or establish production readiness or exactly-once external effects.
