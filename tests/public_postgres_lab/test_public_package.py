@@ -4,6 +4,8 @@ from __future__ import annotations
 import multiprocessing
 import os
 import unittest
+from pathlib import Path
+import uuid
 from datetime import datetime, timedelta, timezone
 
 import psycopg
@@ -13,6 +15,7 @@ from guardian_pg_gate import (
     consume_permit,
     install_schema,
     issue_permit,
+    parameters_json,
     parameters_sha256,
     revoke_permit,
 )
@@ -48,9 +51,15 @@ class PublicPackageIntegrationTests(unittest.TestCase):
     def setUpClass(cls):
         with psycopg.connect(admin_dsn()) as conn:
             install_schema(conn)
+            demo_sql = Path(__file__).resolve().parents[2] / "examples" / "setup_demo.sql"
+            conn.execute(demo_sql.read_text(encoding="utf-8"), prepare=False)
 
     def _issue(self, *, expires_at=None):
-        params = {"amount_minor": 1250, "currency": "PHP", "reference": "test-001"}
+        params = {
+            "amount_minor": 1250,
+            "currency": "PHP",
+            "reference": f"test-{uuid.uuid4()}",
+        }
         with psycopg.connect(admin_dsn()) as conn:
             permit_id = issue_permit(
                 conn,
@@ -95,43 +104,71 @@ class PublicPackageIntegrationTests(unittest.TestCase):
 
     def test_public_api_rollback_preserves_permit_and_same_transaction_effect(self):
         permit_id, params = self._issue()
+        encoded = parameters_json(params)
+        digest = parameters_sha256(params)
         with psycopg.connect(admin_dsn()) as conn:
-            conn.execute(
-                "CREATE TABLE IF NOT EXISTS public.guardian_gate_atomic_demo "
-                "(permit_id uuid PRIMARY KEY, marker text NOT NULL)"
-            )
+            conn.execute("SET ROLE guardian_gate_executor")
             try:
                 with conn.transaction():
-                    self.assertTrue(consume_permit(
-                        conn, permit_id=permit_id, action="ledger.credit",
-                        target="synthetic-account-001", parameters=params,
-                    ))
-                    conn.execute(
-                        "INSERT INTO public.guardian_gate_atomic_demo VALUES (%s, 'rolled-back')",
-                        (permit_id,),
-                    )
-                    raise RuntimeError("simulate protected effect failure")
+                    accepted = conn.execute(
+                        "SELECT guardian_gate.apply_demo_credit(%s, %s, %s, %s)",
+                        (permit_id, "synthetic-account-001", encoded, digest),
+                    ).fetchone()[0]
+                    self.assertTrue(accepted)
+                    raise RuntimeError("simulate protected database transaction failure")
             except RuntimeError:
                 pass
-            self.assertTrue(consume_permit(
-                conn, permit_id=permit_id, action="ledger.credit",
-                target="synthetic-account-001", parameters=params,
-            ))
-            self.assertIsNone(conn.execute(
-                "SELECT 1 FROM public.guardian_gate_atomic_demo WHERE permit_id = %s",
-                (permit_id,),
-            ).fetchone())
+            accepted = conn.execute(
+                "SELECT guardian_gate.apply_demo_credit(%s, %s, %s, %s)",
+                (permit_id, "synthetic-account-001", encoded, digest),
+            ).fetchone()[0]
+            self.assertTrue(accepted)
+        with psycopg.connect(admin_dsn()) as admin:
+            count = admin.execute(
+                "SELECT count(*) FROM guardian_gate_demo.ledger_entries WHERE reference = %s",
+                (params["reference"],),
+            ).fetchone()[0]
+        self.assertEqual(count, 1)
 
-    def test_executor_role_cannot_read_table_but_can_call_gate(self):
+    def test_executor_role_cannot_access_tables_and_uses_protected_action(self):
         permit_id, params = self._issue()
+        encoded = parameters_json(params)
+        digest = parameters_sha256(params)
         with psycopg.connect(admin_dsn(), autocommit=True) as conn:
             conn.execute("SET ROLE guardian_gate_executor")
             with self.assertRaises(psycopg.errors.InsufficientPrivilege):
                 conn.execute("SELECT * FROM guardian_gate.permits")
-            self.assertTrue(consume_permit(
-                conn, permit_id=permit_id, action="ledger.credit",
-                target="synthetic-account-001", parameters=params,
-            ))
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                conn.execute(
+                    "INSERT INTO guardian_gate_demo.ledger_entries "
+                    "(reference, account, amount_minor, currency) VALUES (%s, %s, %s, %s)",
+                    (params["reference"], "synthetic-account-001", 1250, "PHP"),
+                )
+            # A forged parameter JSON/digest pairing is rejected without
+            # consuming the valid permit.
+            self.assertFalse(conn.execute(
+                "SELECT guardian_gate.apply_demo_credit(%s, %s, %s, %s)",
+                (permit_id, "synthetic-account-001", encoded + " ", digest),
+            ).fetchone()[0])
+            # A target mismatch is rejected at the protected resource boundary.
+            self.assertFalse(conn.execute(
+                "SELECT guardian_gate.apply_demo_credit(%s, %s, %s, %s)",
+                (permit_id, "other-account", encoded, digest),
+            ).fetchone()[0])
+            self.assertTrue(conn.execute(
+                "SELECT guardian_gate.apply_demo_credit(%s, %s, %s, %s)",
+                (permit_id, "synthetic-account-001", encoded, digest),
+            ).fetchone()[0])
+            self.assertFalse(conn.execute(
+                "SELECT guardian_gate.apply_demo_credit(%s, %s, %s, %s)",
+                (permit_id, "synthetic-account-001", encoded, digest),
+            ).fetchone()[0])
+        with psycopg.connect(admin_dsn()) as admin:
+            count = admin.execute(
+                "SELECT count(*) FROM guardian_gate_demo.ledger_entries WHERE reference = %s",
+                (params["reference"],),
+            ).fetchone()[0]
+        self.assertEqual(count, 1)
 
     def test_issuer_can_create_permit_but_executor_cannot(self):
         params = {"amount_minor": 1250}
