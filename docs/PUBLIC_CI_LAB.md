@@ -14,7 +14,8 @@ Follow the copy-paste [Quickstart](QUICKSTART.md). The disposable local database
 - Trigger: pull request, relevant push to `main`, or manual `workflow_dispatch`
 - Runtime: Python 3.12.16
 - Database: `postgres:16.16-bookworm`
-- Test command: `python -m unittest discover -s tests/public_postgres_lab -p "test_*.py" -v`
+- Test command: `python scripts/run_public_lab.py --output-dir artifacts/public-lab-report`
+- Reports: `artifacts/public-lab-report/report.md` and `report.json`
 
 ## Test coverage
 
@@ -29,6 +30,12 @@ The central operation is one conditional `UPDATE ... WHERE consumed_at IS NULL .
 The SIGKILL test kills the client process, not the PostgreSQL server. It checks that after PostgreSQL observes the lost client connection, the uncommitted transaction is rolled back. It is not a database-server crash, storage-failure, failover, or power-loss test.
 
 The role-boundary demonstration uses a separate restricted application login. The function owner and table owner are distinct non-login, non-superuser roles. The app role receives schema USAGE and function EXECUTE, but no direct table privileges.
+
+## Test reports
+
+The standard-library runner maps every discovered test to a stable scenario ID and records the threat, expected outcome, actual result, status, and duration. It validates that the test catalog and discovered tests match; an unmapped test or stale catalog entry fails the run.
+
+Each run writes a Markdown report for people and a JSON report for automation. GitHub Actions publishes the Markdown report in the job summary and uploads both files as the `public-postgres-lab-report` artifact (30-day retention), including when tests fail after report generation. A report records the commit, Python version, PostgreSQL server version, duration, test counts, and explicit limitations. A `PASS` applies only to the listed synthetic scenarios.
 
 ## Security boundaries
 
