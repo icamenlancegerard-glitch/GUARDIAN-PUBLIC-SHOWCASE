@@ -14,7 +14,7 @@ This repository is the public developer evaluation surface: architecture documen
 
 - [Quickstart](docs/QUICKSTART.md) — prerequisites and copy-paste commands.
 - [Public CI Lab](docs/PUBLIC_CI_LAB.md) — test design, database behavior, and local execution.
-- [Latest recorded CI evidence](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50028030444) — 17/17 tests passed on the PR #10 test head.
+- [Latest recorded CI evidence](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50030706921) — 17/17 tests passed on this PR's exact head revision.
 - [SECURITY DEFINER Hardening Kit](docs/SECURITY_DEFINER_HARDENING.md) — seven focused privilege-boundary probes.
 
 The public lab is intentionally runnable without access to Guardian's private implementation. It demonstrates PostgreSQL primitives in an isolated synthetic environment; it is not a downloadable or deployable build of the private Guardian service.
