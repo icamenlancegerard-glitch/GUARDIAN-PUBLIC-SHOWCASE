@@ -55,10 +55,10 @@ The test fixtures create the restricted lab application role and the dedicated S
 ## 5. Run all public PostgreSQL tests
 
 ```bash
-python -m unittest discover -s tests/public_postgres_lab -p 'test_*.py' -v
+python scripts/run_public_lab.py --output-dir artifacts/public-lab-report
 ```
 
-Expected recorded CI baseline: **17 tests**. Your local result may differ by PostgreSQL build, operating system, or runtime; preserve the full output and environment details when reporting a difference.
+The runner prints the test output and writes `artifacts/public-lab-report/report.md` plus `report.json`. The JSON includes per-scenario status, expected and actual outcomes, runtime metadata, and explicit scope limitations. Expected recorded baseline: **17 tests**. Your local result may differ by PostgreSQL build, operating system, or runtime.
 
 ## 6. Clean up
 
