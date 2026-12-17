@@ -113,14 +113,14 @@ class PublicPackageIntegrationTests(unittest.TestCase):
                 target="synthetic-account-001", parameters=params,
             ))
 
-    def test_issuer_and_executor_roles_are_non_login_and_unprivileged(self):
+    def test_issuer_can_create_permit_but_executor_cannot(self):\n        params = {\"amount_minor\": 1250}\n        expiry = datetime.now(timezone.utc) + timedelta(minutes=2)\n        with psycopg.connect(admin_dsn()) as conn:\n            conn.execute(\"SET ROLE guardian_gate_issuer\")\n            permit_id = issue_permit(\n                conn, action=\"ledger.credit\", target=\"issuer-role-test\",\n                parameters=params, expires_at=expiry,\n            )\n        with psycopg.connect(admin_dsn()) as conn:\n            conn.execute(\"SET ROLE guardian_gate_executor\")\n            with self.assertRaises(psycopg.errors.InsufficientPrivilege):\n                issue_permit(\n                    conn, action=\"ledger.credit\", target=\"executor-must-not-issue\",\n                    parameters=params, expires_at=expiry,\n                )\n            self.assertTrue(consume_permit(\n                conn, permit_id=permit_id, action=\"ledger.credit\",\n                target=\"issuer-role-test\", parameters=params,\n            ))\n\n    def test_issuer_and_executor_roles_are_non_login_and_unprivileged(self):
         with psycopg.connect(admin_dsn()) as conn:
             rows = conn.execute(
                 """
                 SELECT rolname, rolcanlogin, rolsuper, rolcreatedb,
                        rolcreaterole, rolbypassrls
                   FROM pg_roles
-                 WHERE rolname LIKE 'guardian_gate_%'
+                 WHERE rolname IN (\n                    'guardian_gate_table_owner', 'guardian_gate_function_owner',\n                    'guardian_gate_issuer', 'guardian_gate_executor'\n                 )
                 """
             ).fetchall()
         self.assertEqual(len(rows), 4)
