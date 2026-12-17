@@ -67,14 +67,18 @@ The database credential is the issuer trust boundary in this reference implement
 
 ### consume_permit(conn, *, permit_id, action, target, parameters)
 
-Consume a permit through the SECURITY DEFINER database function using a connection authorized for guardian_gate_executor.
+Consume a permit through the low-level SECURITY DEFINER database function using a connection authorized for `guardian_gate_function_owner`.
+
+**This is an internal enforcement primitive for a trusted protected-resource function—not a direct executor API.** The executor role is intentionally denied EXECUTE on this low-level function. Instead, the executor should call a narrowly scoped, resource-specific SECURITY DEFINER function (such as `guardian_gate.apply_demo_credit` in [the demo setup](../examples/setup_demo.sql)). That protected function validates the request, calls `consume_permit` under its own function-owner identity, and performs the protected database write in the same transaction.
+
+This separation prevents an executor from consuming a permit independently of the protected effect. Do not grant `guardian_gate_function_owner` membership to the executor.
 
 Returns:
 
 - True — this transaction changed the matching, unexpired, unconsumed, unrevoked permit.
 - False — the permit is unknown, expired, revoked, already consumed, or does not match the supplied action, target, or parameter digest.
 
-The function performs a conditional UPDATE using the PostgreSQL clock and row locking. The executor role cannot directly read or modify the permit table.
+The function performs a conditional UPDATE using the PostgreSQL clock and row locking. The executor role cannot directly execute this low-level function or read/modify the permit table.
 
 Does not commit. The caller controls the transaction.
 
@@ -89,27 +93,11 @@ Revoke an unconsumed permit using a connection authorized for guardian_gate_issu
 
 ## Transaction boundary
 
-When the protected effect is also a PostgreSQL operation in the same database, consume the permit and perform the protected write using the same connection and transaction:
+When the protected effect is also a PostgreSQL operation in the same database, the executor must call a protected-resource function that consumes the permit and performs the write inside one transaction. See [the complete demo function](../examples/setup_demo.sql) and [executor process](../examples/execute_demo_action.py).
 
-```python
-with psycopg.connect(EXECUTOR_DSN) as conn:
-    accepted = consume_permit(
-        conn,
-        permit_id=permit_id,
-        action="ledger.credit",
-        target="account-123",
-        parameters={"amount_minor": 1250, "currency": "PHP"},
-    )
-    if not accepted:
-        raise PermissionError("permit rejected")
+The low-level `consume_permit()` function is called by the protected-resource function under `guardian_gate_function_owner`; it is not called directly by the executor. The executor receives EXECUTE only on the resource-specific function. This prevents the executor from consuming authorization without invoking the protected operation.
 
-    conn.execute(
-        "INSERT INTO ledger_entries (...) VALUES (...)",
-        (...,),
-    )
-```
-
-If the protected database write fails before commit, the permit consumption rolls back with it. If the transaction commits, both changes commit.
+If the protected database write fails before commit, both the write and permit consumption roll back. If the transaction commits, both changes commit. This guarantee applies only to operations in the same PostgreSQL transaction.
 
 This does not make a remote API call, payment-provider request, message publication, or other external side effect atomic with PostgreSQL. Do not describe this primitive as exactly-once external execution. External effects require provider-specific idempotency, durable intent/outbox patterns, and reconciliation.
 
