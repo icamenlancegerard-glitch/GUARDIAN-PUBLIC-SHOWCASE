@@ -5,6 +5,9 @@ on:
     paths:
       - ".github/workflows/public-postgres-permit-lab.yml"
       - "tests/public_postgres_lab/**"
+      - "pyproject.toml"
+      - "src/**"
+      - "examples/**"
       - "scripts/run_public_lab.py"
       - "docs/PUBLIC_CI_LAB.md"
       - "docs/QUICKSTART.md"
@@ -19,6 +22,9 @@ on:
     paths:
       - ".github/workflows/public-postgres-permit-lab.yml"
       - "tests/public_postgres_lab/**"
+      - "pyproject.toml"
+      - "src/**"
+      - "examples/**"
       - "scripts/run_public_lab.py"
       - "docs/PUBLIC_CI_LAB.md"
       - "docs/QUICKSTART.md"
