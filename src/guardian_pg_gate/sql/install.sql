@@ -90,4 +90,4 @@ RESET ROLE;
 REVOKE CREATE ON SCHEMA guardian_gate FROM guardian_gate_function_owner;
 REVOKE ALL ON FUNCTION guardian_gate.consume_permit(uuid, text, text, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION guardian_gate.consume_permit(uuid, text, text, text)
-    TO guardian_gate_executor;
+    TO guardian_gate_function_owner;
