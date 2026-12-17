@@ -64,7 +64,7 @@ AUDIT + RECONCILIATION
 
 The diagram describes the intended separation of responsibilities. It does not imply that every component is currently deployed as an integrated production service. In particular, the current public PostgreSQL lab is a standalone synthetic test harness, not the complete Guardian authorization lifecycle.
 
-## Developer documentation\n\n- [Installable package API](src/guardian_pg_gate/__init__.py)\n- [Database schema and least-privilege roles](src/guardian_pg_gate/sql/install.sql)\n- [Same-database transaction example](examples/same_database_effect.py)
+## Developer documentation\n\n- [Installable package API](src/guardian_pg_gate/__init__.py)\n- [Database schema and least-privilege roles](src/guardian_pg_gate/sql/install.sql)\n- [Demo database setup](examples/setup_demo.sql)\n- [Trusted issuer process](examples/issue_demo_permit.py)\n- [Restricted executor process](examples/execute_demo_action.py)
 
 - [Quickstart](docs/QUICKSTART.md)
 - [Architecture](docs/ARCHITECTURE.md)
