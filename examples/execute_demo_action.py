@@ -1,4 +1,4 @@
-"""Restricted executor example. This process receives only the executor DSN."""
+"""Restricted executor example: invoke the protected database action function only."""
 from __future__ import annotations
 
 import os
@@ -6,11 +6,10 @@ from uuid import UUID
 
 import psycopg
 
-from guardian_pg_gate import consume_permit
+from guardian_pg_gate import parameters_json, parameters_sha256
 
 EXECUTOR_DSN = os.environ["PG_EXECUTOR_DSN"]
 PERMIT_ID = UUID(os.environ["PERMIT_ID"])
-ACTION = "ledger.credit"
 TARGET = "synthetic-account-001"
 PARAMETERS = {
     "amount_minor": 1250,
@@ -20,31 +19,22 @@ PARAMETERS = {
 
 
 def main() -> None:
-    # The gate consumption and protected INSERT share this PostgreSQL
-    # transaction. If the INSERT fails, permit consumption rolls back too.
+    # The executor has no direct INSERT privilege on the ledger. The protected
+    # SECURITY DEFINER function validates the permit, consumes it, and writes
+    # the ledger row within this one PostgreSQL transaction.
+    encoded_parameters = parameters_json(PARAMETERS)
+    digest = parameters_sha256(PARAMETERS)
+
     with psycopg.connect(EXECUTOR_DSN) as executor:
-        accepted = consume_permit(
-            executor,
-            permit_id=PERMIT_ID,
-            action=ACTION,
-            target=TARGET,
-            parameters=PARAMETERS,
-        )
-        if not accepted:
-            raise SystemExit("Permit rejected: invalid, expired, mismatched, or already consumed")
-        executor.execute(
+        accepted = executor.execute(
             """
-            INSERT INTO public.guardian_gate_demo_ledger
-                (reference, account, amount_minor, currency)
-            VALUES (%s, %s, %s, %s)
+            SELECT guardian_gate.apply_demo_credit(%s, %s, %s, %s)
             """,
-            (
-                PARAMETERS["reference"],
-                TARGET,
-                PARAMETERS["amount_minor"],
-                PARAMETERS["currency"],
-            ),
-        )
+            (PERMIT_ID, TARGET, encoded_parameters, digest),
+        ).fetchone()[0]
+        if not accepted:
+            raise SystemExit("Protected action rejected: permit invalid, expired, revoked, replayed, or mismatched")
+
     print(f"Committed synthetic ledger entry for permit {PERMIT_ID}")
 
 
