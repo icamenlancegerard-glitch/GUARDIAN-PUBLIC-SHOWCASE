@@ -15,7 +15,8 @@ This repository is the public developer evaluation surface: architecture documen
 - [Quickstart](docs/QUICKSTART.md) — prerequisites and copy-paste commands.
 - `docker compose up -d postgres` — start the disposable local database.
 - [Public CI Lab](docs/PUBLIC_CI_LAB.md) — test design, database behavior, and local execution.
-- [Latest recorded CI evidence](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50030706921) — 17/17 tests passed on this PR's exact head revision.
+- [Latest recorded CI evidence](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50031704380) — 17/17 tests passed on commit `db216fd`.
+- [Test report format](docs/PUBLIC_CI_LAB.md#test-reports) — each run publishes scenario-level Markdown and JSON evidence as a downloadable workflow artifact.
 - [SECURITY DEFINER Hardening Kit](docs/SECURITY_DEFINER_HARDENING.md) — seven focused privilege-boundary probes.
 
 The public lab is intentionally runnable without access to Guardian's private implementation. It demonstrates PostgreSQL primitives in an isolated synthetic environment; it is not a downloadable or deployable build of the private Guardian service.
