@@ -308,9 +308,9 @@ The 29 scenarios cover the atomic permit primitive, replay and exact binding, ex
 **Boundaries:** this is a synthetic public reference implementation, not the private Guardian service or a complete authorization system. It does not establish Ed25519 verification, issuer identity authentication, RLS correctness, production key custody, resistance to DBA/superuser/host compromise, PostgreSQL server crash recovery, provider idempotency, reconciliation, exactly-once external effects, production readiness, or independent certification. The client SIGKILL test is not a database-server crash test. External side effects are not atomic with the PostgreSQL transaction.
 
 
-## Public showcase — PR #12 validation and current main checkpoint (2026-12-17)
+## Public showcase — PR #12 validation and post-merge main checkpoint (2026-12-17)
 
-- **Current main commit:** `103bd6b9181552b047e72789eae0911c7ef14425`
+- **Last verified main revision:** `103bd6b9181552b047e72789eae0911c7ef14425`
 - **PR #12:** [merged](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/pull/12)
 - **PR #12 head:** `d696c472a4ae1666865d212376adaf8bca417dee`
 - **Validation:** [workflow run #67 — success](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50038447672)
@@ -321,4 +321,17 @@ The 29 scenarios cover the atomic permit primitive, replay and exact binding, ex
 - **Runtime:** 7.2378 seconds
 - **Catalog:** zero unmapped tests; zero stale entries
 
-Run #67 was a pull-request validation on PR #12's merge ref, not a post-merge push run on `103bd6b`. The test run succeeded, and PR #12 is merged. A separate push-triggered run on the exact new main commit has not been observed. This is a synthetic public showcase only; it does not test private Guardian or establish production readiness or exactly-once external effects.
+Run #67 was a pull-request validation on PR #12's merge ref, not a post-merge push run on `103bd6b`. The test run succeeded, and PR #12 is merged.
+
+### Post-merge push validation — run #68
+
+- **Commit:** `103bd6b9181552b047e72789eae0911c7ef14425`
+- **Run:** [#68 — success](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50040099027)
+- **Event:** `push`
+- **Job:** `postgres-permit-primitive` — success
+- **Workflow steps:** PostgreSQL service initialization, checkout, pinned Python setup, dependency installation, runtime recording, compile checks, PostgreSQL lab execution, report publication, artifact upload, and cleanup all completed successfully.
+- **Report artifact:** [Markdown + JSON](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50040099027/artifacts/17109565035)
+- **Artifact SHA-256:** `8574fd307d643b42168c72f423371e7a843717eaf163eb172b808016c7820e18`
+- **Artifact inspection:** not yet performed; do not quote scenario count or runtime from run #68 until the report itself is inspected.
+
+This is a synthetic public showcase only; it does not test private Guardian or establish production readiness or exactly-once external effects. “Last verified main revision” identifies the exact revision associated with this evidence and should be updated when a later main revision is validated.
