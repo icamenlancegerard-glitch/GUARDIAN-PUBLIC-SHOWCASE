@@ -66,6 +66,7 @@ jobs:
     env:
       PG_DSN: postgresql://guardian_lab:disposable-ci-only@localhost:5432/guardian_public_lab
       PG_APP_DSN: postgresql://guardian_lab_app:disposable-app-only@localhost:5432/guardian_public_lab
+      SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
       SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Check out public showcase
@@ -90,7 +91,7 @@ jobs:
           set -euo pipefail
           venv="$RUNNER_TEMP/guardian-clean-room"
           python -m venv "$venv"
-          "$venv/bin/python" -m pip install --disable-pip-version-check "git+https://github.com/${GITHUB_REPOSITORY}.git@${SOURCE_REF}"
+          "$venv/bin/python" -m pip install --disable-pip-version-check "git+https://github.com/${SOURCE_REPOSITORY}.git@${SOURCE_REF}"
 
           "$venv/bin/python" - <<'PY'
           import os

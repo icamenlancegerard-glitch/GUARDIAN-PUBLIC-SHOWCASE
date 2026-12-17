@@ -23,7 +23,7 @@ For the repository checkout, use `python -m pip install -e .` and follow the [Qu
 - [Quickstart](docs/QUICKSTART.md) — prerequisites and copy-paste commands.
 - `docker compose up -d postgres` — start the disposable local database.
 - [Public CI Lab](docs/PUBLIC_CI_LAB.md) — test design, database behavior, and local execution.
-- [CI workflow history](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/workflows/457185769) — [post-merge `main` push run #68](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50040099027) succeeded on `103bd6b`; the PostgreSQL lab job and report-upload steps completed. [Download its Markdown + JSON report artifact](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50040099027/artifacts/17109565035). Earlier PR #12 validation [run #67](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50038447672) passed 29/29 on the PR merge ref; it is separate from the post-merge run.
+- [CI workflow history](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/workflows/457185769) — latest post-merge main push [run #74](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50043591255) succeeded on 705c34da42e1540aa293f624ef8d696075edac7a: 29/29 lab tests passed on PostgreSQL 16.16 and Python 3.12.16; clean-room Git install, CLI/schema installation, protected synthetic action, and replay rejection also passed. [Download the Markdown + JSON report artifact](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50043591255/artifacts/17110072030). Earlier PR validation [run #72](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50042647524) is separate from this post-merge run.
 - [Test report format](docs/PUBLIC_CI_LAB.md#test-reports) — each run publishes scenario-level Markdown and JSON evidence as a downloadable workflow artifact.
 - [SECURITY DEFINER Hardening Kit](docs/SECURITY_DEFINER_HARDENING.md) — seven focused privilege-boundary probes.
 
@@ -39,10 +39,11 @@ The public lab is intentionally runnable without access to Guardian's private im
 | Revocation | The trusted issuer can revoke an unused permit; the executor cannot |
 | Transaction behavior | Rollback leaves an uncommitted permit available |
 | Concurrency | Independent processes race; only one consumption wins |
-| Role separation | Restricted application login cannot directly mutate protected test data |
+| Role separation | Issuer and executor are separated; executor cannot directly access permit or ledger tables |
+| Direct-write denial | Executor direct ledger INSERT is rejected; hardening tests reject direct SELECT, INSERT, UPDATE, and DELETE against the protected test table |
 | SECURITY DEFINER hardening | Schema privileges, function ownership, fixed search path, grants, temp-object shadowing, and role escalation are probed |
 
-**Recorded public CI checkpoint:** PostgreSQL 16.16, Python 3.12.16, 29/29 tests passed. The test result belongs to the exact revision and environment in the linked workflow; rerun the workflow to verify the current checkout.
+**Recorded public CI checkpoint:** main commit 705c34da42e1540aa293f624ef8d696075edac7a, post-merge push run #74, PostgreSQL 16.16, Python 3.12.16, 29/29 tests passed in 7.200 seconds. The separate clean-room installation and executable example smoke test also passed. These are synthetic reference-lab results, not evidence about the private Guardian implementation.
 
 ## How the architecture works
 
