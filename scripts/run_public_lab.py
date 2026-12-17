@@ -125,6 +125,11 @@ CATALOG = {
         "threat": "An executor attempts direct access to the permit table.",
         "expected": "Direct table access is denied while the guarded consume function remains executable.",
     },
+    "test_public_package.PublicPackageIntegrationTests.test_issuer_can_create_permit_but_executor_cannot": {
+        "id": "API-08", "scenario": "Issuer and executor separation",
+        "threat": "An executor attempts to mint its own authorization permit.",
+        "expected": "The issuer role can insert a permit; the executor role cannot issue but can consume the issued permit.",
+    },
     "test_public_package.PublicPackageIntegrationTests.test_issuer_and_executor_roles_are_non_login_and_unprivileged": {
         "id": "API-05", "scenario": "Dedicated non-login group roles",
         "threat": "The gate's issuer or executor permission groups have excessive database attributes.",
