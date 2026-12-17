@@ -8,7 +8,7 @@ The design separates an agent's ability to request an action from the protected 
 
 This repository includes an installable PostgreSQL permit-gate reference package, a runnable synthetic lab, adversarial regression tests, a working same-database example, and reproducible CI evidence.
 
-## Start here\n\n**Install the reference package**\n\n```bash\npython -m pip install guardian-pg-gate\n```\n\nFor the repository checkout, use `python -m pip install -e .` and follow the [Quickstart](docs/QUICKSTART.md). The package provides a narrow PostgreSQL primitive—not a complete AI authorization service.
+## Start here\n\n**Install the reference package**\n\n```bash\npython -m pip install "git+https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE.git"\n```\n\nFor the repository checkout, use `python -m pip install -e .` and follow the [Quickstart](docs/QUICKSTART.md). The package provides a narrow PostgreSQL primitive—not a complete AI authorization service.
 
 **Run the public PostgreSQL lab**
 
