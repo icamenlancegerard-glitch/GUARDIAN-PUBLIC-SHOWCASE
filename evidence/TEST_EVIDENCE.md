@@ -275,60 +275,34 @@ These results support technical evaluation of the tested prototype components. T
 
 ---
 
-## Public showcase PostgreSQL CI lab — separate synthetic evidence (2026-12-17)
+## Public showcase — historical 17-test PostgreSQL lab checkpoint
 
-This is a separate, public, standalone test harness. It does not import or test
-the private Guardian implementation.
+The original public PostgreSQL primitive lab passed 17 tests before the installable package integration was added. These are historical results and are superseded by the 29-test package-integrated baseline below.
+
+- CI run #11: [17/17 passed](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50027666407)
+- CI run #12: [17/17 passed](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50028030444)
+- CI run #14: [17/17 passed](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50030706921)
+
+These historical runs cover the synthetic public lab only. They do not test the private Guardian implementation.
+
+## Public showcase — current post-merge baseline (2026-12-17)
+
+This is the current verified baseline for the separate public repository. It is not evidence about the private Guardian implementation.
 
 - **Repository:** `icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE`
-- **Main checkpoint:** `351b788870514371cc6460f5974dd07809d7c0ba`
-- **Earlier tested PR head:** `bad7c712a9e800b4142f0821e8a1e3e0e2bb0a1a`
-- **PostgreSQL:** 16.16 (`postgres:16.16-bookworm`)
-- **Python:** 3.12.16
-- **CI run #11:** [17/17 passed](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50027666407)
-- **CI run #12:** [17/17 passed](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50028030444)
-- **CI run #14:** [17/17 passed on PR #11 head `2415ca68487585d8eb05ff1befa33abbc3834660`](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50030706921)
+- **Main commit:** `1333a3ae9fb6dfae5e7dfac0375e6689f058c367`
+- **PR #11:** [merged](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/pull/11)
+- **Merge method:** Squash merge
+- **Post-merge CI:** [run #64 — success](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50037656300)
+- **Report artifact:** [Markdown + JSON report](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50037656300/artifacts/17106837869)
+- **Environment:** PostgreSQL 16.16; Python 3.12.16
+- **Execution time:** 8.2267 seconds
+- **Results:** 29 passed, 0 failed, 0 errors, 0 skipped
+- **Catalog validation:** zero unmapped tests; zero stale catalog entries
+- **Artifact retention:** through 2027-01-16 (subject to GitHub retention settings)
 
-The 17 tests are grouped as follows:
+The successful job completed all listed steps: container initialization, checkout, pinned Python setup, dependency installation, runtime recording, compile checks, PostgreSQL lab execution, Markdown job summary publication, report artifact upload, and container cleanup.
 
-| Group | Tests | Scope |
-|---|---:|---|
-| Atomic permit primitive | 7 | One-time consumption, replay and exact binding, expiry, rollback, client disconnect, lock contention, concurrent race |
-| Database role boundary | 3 | Restricted application role and guarded database function |
-| SECURITY DEFINER hardening | 7 | Schema privileges, function protection, temp-object shadowing, fixed search path, grants, role separation, default privileges |
-| **Total** | **17** | Synthetic PostgreSQL lab |
+The 29 scenarios cover the atomic permit primitive, replay and exact binding, expiry including lock wait, rollback, client-process termination, concurrent races, role boundaries, SECURITY DEFINER hardening, package API integration, issuer/executor separation, issuer-only revocation, and the same-database transaction example.
 
-The role-boundary toy table does not enable RLS. The SIGKILL scenario terminates
-the client process, not the PostgreSQL server. These tests do not establish
-database-server crash recovery, storage-failure recovery, failover, or power-loss
-behavior.
-
-These public results are distinct from all private-repository results. They do
-not validate private Guardian source, Ed25519 verification, key custody, the
-full authorization lifecycle, provider behavior, exactly-once external
-effects, or production security.
-
-For local reproduction, see [Quickstart](../docs/QUICKSTART.md) and
-[Public CI Lab](../docs/PUBLIC_CI_LAB.md). For the full adversarial test guide,
-see [Reproduction and Adversarial Test Guide](../docs/REVIEW_CHALLENGE.md).
-
-
-## Public showcase — installable PostgreSQL permit gate (2026-12-17)
-
-This public repository now contains a small installable PostgreSQL reference implementation, separate from the private Guardian implementation.
-
-- **Package:** guardian-pg-gate 0.1.0
-- **Repository:** icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE
-- **PR:** #11; open and unmerged.
-- **Verified code head:** d287fd9892d4a12a1c5dcd320ce1bef27314e06e
-- **CI run:** [29/29 tests passed; report outcome PASS](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50037010408)
-- **Report artifact:** [Markdown and JSON report](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50036194108/artifacts/17106632587)
-- **Environment:** PostgreSQL 16.16; Python 3.12.16.
-- **Execution time:** 7.165 seconds for 29 tests.
-- **Artifact retention:** 30 days.
-
-The package exposes issue_permit(), consume_permit(), revoke_permit(), and parameters_sha256(). It installs separate NOLOGIN roles for table ownership, SECURITY DEFINER function ownership, permit issuance, and permit execution. The executor role cannot directly read or modify the permit table; it can invoke the narrowly granted database function. The issuer can create and revoke unconsumed permits but cannot alter their action, target, parameter digest, or consumed state. Issuer and executor sample processes use separate credentials.
-
-The tests include first-use/replay rejection, exact action/target/parameter binding, expiry, rollback behavior, issuer/executor privilege separation, issuer-only revocation, function owner/search_path/PUBLIC EXECUTE checks, and a 12-process concurrent race against the packaged database function. A separate example demonstrates that permit consumption and a protected PostgreSQL INSERT share one transaction and therefore roll back together.
-
-**Boundaries:** this is a reference primitive, not the full Guardian service. It does not establish Ed25519 signature verification, issuer identity authentication, RLS correctness, production key custody, protection against DBAs/superusers/host compromise, server crash recovery, provider idempotency, exactly-once external effects, production readiness, or independent certification. External side effects are not atomic with this PostgreSQL transaction.
+**Boundaries:** this is a synthetic public reference implementation, not the private Guardian service or a complete authorization system. It does not establish Ed25519 verification, issuer identity authentication, RLS correctness, production key custody, resistance to DBA/superuser/host compromise, PostgreSQL server crash recovery, provider idempotency, reconciliation, exactly-once external effects, production readiness, or independent certification. The client SIGKILL test is not a database-server crash test. External side effects are not atomic with the PostgreSQL transaction.
