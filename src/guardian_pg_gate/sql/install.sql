@@ -35,8 +35,10 @@ CREATE TABLE IF NOT EXISTS guardian_gate.permits (
     params_sha256 TEXT NOT NULL CHECK (params_sha256 ~ '^[0-9a-f]{64}$'),
     issued_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
     expires_at TIMESTAMPTZ NOT NULL,
-    consumed_at TIMESTAMPTZ
+    consumed_at TIMESTAMPTZ,
+    revoked_at TIMESTAMPTZ
 );
+ALTER TABLE guardian_gate.permits ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMPTZ;
 -- Expiry is enforced by the consume predicate using the database clock.
 -- Do not use a time-dependent CHECK constraint: it cannot model expiry over time.
 ALTER TABLE guardian_gate.permits DROP CONSTRAINT IF EXISTS permits_check;
@@ -45,7 +47,9 @@ RESET ROLE;
 ALTER SCHEMA guardian_gate OWNER TO guardian_gate_table_owner;
 REVOKE ALL ON SCHEMA guardian_gate FROM PUBLIC;
 GRANT USAGE ON SCHEMA guardian_gate TO guardian_gate_function_owner, guardian_gate_issuer, guardian_gate_executor;
-GRANT INSERT (permit_id, action, target, params_sha256, expires_at)
+GRANT INSERT (permit_id, action, target, params_sha256, expires_at),
+      UPDATE (revoked_at),
+      SELECT (permit_id, consumed_at, revoked_at)
     ON guardian_gate.permits TO guardian_gate_issuer;
 GRANT SELECT (permit_id, action, target, params_sha256, expires_at, consumed_at),
       UPDATE (consumed_at)
@@ -76,7 +80,8 @@ BEGIN
        AND target = p_target
        AND params_sha256 = p_params_sha256
        AND expires_at > clock_timestamp()
-       AND consumed_at IS NULL;
+       AND consumed_at IS NULL
+       AND revoked_at IS NULL;
     RETURN FOUND;
 END;
 $function$;
