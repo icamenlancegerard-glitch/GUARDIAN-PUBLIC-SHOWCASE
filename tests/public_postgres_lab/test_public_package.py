@@ -1,0 +1,154 @@
+"""Integration tests for the installable guardian-pg-gate reference package."""
+from __future__ import annotations
+
+import os
+import unittest
+from datetime import datetime, timedelta, timezone
+
+import psycopg
+
+from guardian_pg_gate import (
+    PermitInputError,
+    consume_permit,
+    install_schema,
+    issue_permit,
+    parameters_sha256,
+)
+
+
+def admin_dsn() -> str:
+    value = os.environ.get("PG_DSN")
+    if not value:
+        raise RuntimeError("PG_DSN must point to the disposable PostgreSQL lab")
+    return value
+
+
+class PublicPackageIntegrationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with psycopg.connect(admin_dsn()) as conn:
+            install_schema(conn)
+
+    def _issue(self, *, expires_at=None):
+        params = {"amount_minor": 1250, "currency": "PHP", "reference": "test-001"}
+        with psycopg.connect(admin_dsn()) as conn:
+            permit_id = issue_permit(
+                conn,
+                action="ledger.credit",
+                target="synthetic-account-001",
+                parameters=params,
+                expires_at=expires_at or datetime.now(timezone.utc) + timedelta(minutes=2),
+            )
+        return permit_id, params
+
+    def test_public_api_first_use_and_replay(self):
+        permit_id, params = self._issue()
+        with psycopg.connect(admin_dsn()) as conn:
+            self.assertTrue(consume_permit(
+                conn, permit_id=permit_id, action="ledger.credit",
+                target="synthetic-account-001", parameters=params,
+            ))
+            self.assertFalse(consume_permit(
+                conn, permit_id=permit_id, action="ledger.credit",
+                target="synthetic-account-001", parameters=params,
+            ))
+
+    def test_public_api_rejects_action_target_and_parameter_mismatch(self):
+        permit_id, params = self._issue()
+        with psycopg.connect(admin_dsn()) as conn:
+            self.assertFalse(consume_permit(
+                conn, permit_id=permit_id, action="ledger.debit",
+                target="synthetic-account-001", parameters=params,
+            ))
+            self.assertFalse(consume_permit(
+                conn, permit_id=permit_id, action="ledger.credit",
+                target="other-account", parameters=params,
+            ))
+            self.assertFalse(consume_permit(
+                conn, permit_id=permit_id, action="ledger.credit",
+                target="synthetic-account-001", parameters={**params, "amount_minor": 9999},
+            ))
+            self.assertTrue(consume_permit(
+                conn, permit_id=permit_id, action="ledger.credit",
+                target="synthetic-account-001", parameters=params,
+            ))
+
+    def test_public_api_rollback_preserves_permit_and_same_transaction_effect(self):
+        permit_id, params = self._issue()
+        with psycopg.connect(admin_dsn()) as conn:
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS public.guardian_gate_atomic_demo "
+                "(permit_id uuid PRIMARY KEY, marker text NOT NULL)"
+            )
+            try:
+                with conn.transaction():
+                    self.assertTrue(consume_permit(
+                        conn, permit_id=permit_id, action="ledger.credit",
+                        target="synthetic-account-001", parameters=params,
+                    ))
+                    conn.execute(
+                        "INSERT INTO public.guardian_gate_atomic_demo VALUES (%s, 'rolled-back')",
+                        (permit_id,),
+                    )
+                    raise RuntimeError("simulate protected effect failure")
+            except RuntimeError:
+                pass
+            self.assertTrue(consume_permit(
+                conn, permit_id=permit_id, action="ledger.credit",
+                target="synthetic-account-001", parameters=params,
+            ))
+            self.assertIsNone(conn.execute(
+                "SELECT 1 FROM public.guardian_gate_atomic_demo WHERE permit_id = %s",
+                (permit_id,),
+            ).fetchone())
+
+    def test_executor_role_cannot_read_table_but_can_call_gate(self):
+        permit_id, params = self._issue()
+        with psycopg.connect(admin_dsn()) as conn:
+            conn.execute("SET ROLE guardian_gate_executor")
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                conn.execute("SELECT * FROM guardian_gate.permits")
+            self.assertTrue(consume_permit(
+                conn, permit_id=permit_id, action="ledger.credit",
+                target="synthetic-account-001", parameters=params,
+            ))
+
+    def test_issuer_and_executor_roles_are_non_login_and_unprivileged(self):
+        with psycopg.connect(admin_dsn()) as conn:
+            rows = conn.execute(
+                """
+                SELECT rolname, rolcanlogin, rolsuper, rolcreatedb,
+                       rolcreaterole, rolbypassrls
+                  FROM pg_roles
+                 WHERE rolname LIKE 'guardian_gate_%'
+                """
+            ).fetchall()
+        self.assertEqual(len(rows), 4)
+        for row in rows:
+            self.assertFalse(row[1], row[0])
+            self.assertFalse(row[2], row[0])
+            self.assertFalse(row[3], row[0])
+            self.assertFalse(row[4], row[0])
+            self.assertFalse(row[5], row[0])
+
+    def test_parameters_digest_is_stable_and_rejects_non_json_values(self):
+        self.assertEqual(
+            parameters_sha256({"b": 2, "a": 1}),
+            parameters_sha256({"a": 1, "b": 2}),
+        )
+        with self.assertRaises(PermitInputError):
+            parameters_sha256({"not_json": object()})
+
+    def test_expired_permit_is_rejected(self):
+        permit_id, params = self._issue(
+            expires_at=datetime.now(timezone.utc) - timedelta(seconds=5)
+        )
+        with psycopg.connect(admin_dsn()) as conn:
+            self.assertFalse(consume_permit(
+                conn, permit_id=permit_id, action="ledger.credit",
+                target="synthetic-account-001", parameters=params,
+            ))
+
+
+if __name__ == "__main__":
+    unittest.main()
