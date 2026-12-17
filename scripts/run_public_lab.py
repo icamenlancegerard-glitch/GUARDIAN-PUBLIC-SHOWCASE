@@ -135,6 +135,11 @@ CATALOG = {
         "threat": "The gate's issuer or executor permission groups have excessive database attributes.",
         "expected": "All four gate roles are NOLOGIN, non-superuser, and lack database/role creation and RLS bypass privileges.",
     },
+    "test_public_package.PublicPackageIntegrationTests.test_package_function_has_fixed_search_path_and_narrow_grants": {
+        "id": "API-09", "scenario": "Packaged SECURITY DEFINER configuration",
+        "threat": "The installable gate function is created with an unsafe owner, search path, or public execution grant.",
+        "expected": "The function is SECURITY DEFINER, owned by the dedicated function role, uses a fixed search_path, grants executor EXECUTE, and withholds PUBLIC EXECUTE.",
+    },
     "test_public_package.PublicPackageIntegrationTests.test_parameters_digest_is_stable_and_rejects_non_json_values": {
         "id": "API-06", "scenario": "Deterministic parameter digest",
         "threat": "Equivalent JSON mappings produce inconsistent digests or unsupported values are accepted.",
