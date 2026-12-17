@@ -105,6 +105,11 @@ CATALOG = {
         "threat": "New functions inherit PUBLIC EXECUTE from unsafe default privileges.",
         "expected": "The function owner's schema default privileges do not grant PUBLIC EXECUTE.",
     },
+    "test_public_package.PublicPackageIntegrationTests.test_package_function_race_has_exactly_one_winner": {
+        "id": "API-10", "scenario": "Package function concurrent race",
+        "threat": "Twelve independent clients concurrently attempt to consume one permit through the installed SECURITY DEFINER function.",
+        "expected": "Exactly one client receives an accepted result; all other consumers are rejected.",
+    },
     "test_public_package.PublicPackageIntegrationTests.test_public_api_first_use_and_replay": {
         "id": "API-01", "scenario": "Public API first use and replay",
         "threat": "A consumer reuses a permit through the installable Python API.",
