@@ -130,6 +130,11 @@ CATALOG = {
         "threat": "An executor attempts direct access to the permit table.",
         "expected": "Direct table access is denied while the guarded consume function remains executable.",
     },
+    "test_public_package.PublicPackageIntegrationTests.test_issuer_can_revoke_but_executor_cannot_and_revoked_permit_is_rejected": {
+        "id": "API-11", "scenario": "Issuer-only permit revocation",
+        "threat": "An executor attempts to revoke permits or consume a permit revoked by the trusted issuer.",
+        "expected": "The issuer can revoke an unused permit once; the executor cannot revoke it and cannot consume it afterward.",
+    },
     "test_public_package.PublicPackageIntegrationTests.test_issuer_can_create_permit_but_executor_cannot": {
         "id": "API-08", "scenario": "Issuer and executor separation",
         "threat": "An executor attempts to mint its own authorization permit.",
