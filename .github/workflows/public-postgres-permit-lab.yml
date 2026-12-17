@@ -25,6 +25,7 @@ on:
       - "evidence/STATUS.md"
       - "evidence/TEST_EVIDENCE.md"
       - "docs/SECURITY_DEFINER_HARDENING.md"
+      - "compose.yaml"
   workflow_dispatch:
 
 permissions:
