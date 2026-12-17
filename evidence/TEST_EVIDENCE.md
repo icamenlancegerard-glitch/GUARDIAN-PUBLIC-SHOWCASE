@@ -335,3 +335,30 @@ Run #67 was a pull-request validation on PR #12's merge ref, not a post-merge pu
 - **Artifact inspection:** not yet performed; do not quote scenario count or runtime from run #68 until the report itself is inspected.
 
 This is a synthetic public showcase only; it does not test private Guardian or establish production readiness or exactly-once external effects. “Last verified main revision” identifies the exact revision associated with this evidence and should be updated when a later main revision is validated.
+
+
+---
+
+## Appendix A — Public showcase validation checkpoint (separate repository)
+
+**This appendix describes only the public synthetic reference repository. It is not evidence about the private Guardian implementation described in the preceding sections.**
+
+- **Repository:** icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE
+- **Verified main commit:** 705c34da42e1540aa293f624ef8d696075edac7a
+- **Post-merge push CI:** [run #74 — success](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50043591255)
+- **Environment:** PostgreSQL 16.16; Python 3.12.16
+- **Lab result:** 29 passed, 0 failed, 0 errors, 0 skipped; 7.200 seconds.
+- **Clean-room package smoke test:** passed; fresh virtual environment installed the exact Git revision, CLI/schema installation completed, separate issuer/executor credentials ran the synthetic protected action, exactly one ledger row was verified, and replay was rejected.
+- **Report artifact:** [Markdown + JSON](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50043591255/artifacts/17110072030)
+- **Artifact SHA-256:** 4e803cc30472f4d723978c2ee579e834e67c1fda1da03d1270fa9e230ba80b22
+
+### Executor direct-write denial — verified test coverage
+
+The merged public code already contains the tests relevant to the reviewer comment:
+
+- tests/public_postgres_lab/test_public_package.py::test_executor_role_cannot_access_tables_and_uses_protected_action directly attempts a ledger INSERT as the package executor and expects InsufficientPrivilege; the test also exercises the allowed protected-action function.
+- tests/public_postgres_lab/test_public_package.py::test_protected_action_function_has_fixed_search_path_and_narrow_grants asserts that the executor lacks direct ledger INSERT privilege.
+- tests/public_postgres_lab/test_security_definer_hardening.py::test_application_role_has_no_direct_table_privileges probes SELECT, INSERT, UPDATE, and DELETE denial against a separate synthetic protected table.
+- Run #74 completed successfully, and its job log records the expected permission-denied responses.
+
+The package executor's direct ledger INSERT denial and the separate four-operation hardening probe are distinct tests against synthetic schemas. Neither tests private Guardian or proves resistance to superusers, DBAs, host compromise, or every possible privilege path.
