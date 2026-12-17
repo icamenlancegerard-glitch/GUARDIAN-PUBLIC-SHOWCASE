@@ -19,6 +19,7 @@ __all__ = [
     "install_schema",
     "issue_permit",
     "consume_permit",
+    "revoke_permit",
     "parameters_sha256",
 ]
 
@@ -131,6 +132,31 @@ def consume_permit(
         (permit_id, action, target, digest),
     ).fetchone()
     return bool(row and row[0])
+
+
+
+def revoke_permit(conn: psycopg.Connection, *, permit_id: UUID) -> bool:
+    """Revoke an unconsumed permit using a connection authorized for issuer role.
+
+    Returns True only when an unconsumed, unrevoked permit was changed.
+    This operation does not commit; the caller controls the transaction.
+    """
+    try:
+        permit_id = permit_id if isinstance(permit_id, UUID) else UUID(str(permit_id))
+    except (TypeError, ValueError, AttributeError) as exc:
+        raise PermitInputError("permit_id must be a UUID") from exc
+    row = conn.execute(
+        """
+        UPDATE guardian_gate.permits
+           SET revoked_at = clock_timestamp()
+         WHERE permit_id = %s
+           AND consumed_at IS NULL
+           AND revoked_at IS NULL
+        RETURNING permit_id
+        """,
+        (permit_id,),
+    ).fetchone()
+    return row is not None
 
 
 __version__ = "0.1.0"
