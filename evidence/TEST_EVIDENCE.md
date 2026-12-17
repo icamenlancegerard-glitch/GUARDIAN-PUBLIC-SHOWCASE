@@ -310,3 +310,19 @@ effects, or production security.
 For local reproduction, see [Quickstart](../docs/QUICKSTART.md) and
 [Public CI Lab](../docs/PUBLIC_CI_LAB.md). For the full adversarial test guide,
 see [Reproduction and Adversarial Test Guide](../docs/REVIEW_CHALLENGE.md).
+
+
+## Public showcase report pipeline — latest verified result (2026-12-17)
+
+The public showcase now generates scenario-level Markdown and JSON reports from the actual unittest execution. This is separate from the private implementation evidence above.
+
+- **Repository:** `icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE`
+- **PR:** #11, productization branch; open and not merged.
+- **Verified workflow commit:** `12121fef0bd852341f99dc7de07dde1a3b07f430`
+- **CI run #25:** [17/17 passed; report outcome PASS](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50032711841)
+- **Report artifact:** [Downloadable Markdown and JSON report](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50032711841/artifacts/17103264631)
+- **Environment:** PostgreSQL 16.16; Python 3.12.16.
+- **Report contents:** stable scenario IDs, threat, expected outcome, actual pass/fail status, per-test duration, commit/runtime/database metadata, and explicit limitations.
+- **Artifact retention:** 30 days.
+
+The report runner is part of the public showcase only. It does not validate the private Guardian implementation and does not establish production security, RLS correctness, database-server crash recovery, provider delivery, exactly-once external effects, or independent certification.
