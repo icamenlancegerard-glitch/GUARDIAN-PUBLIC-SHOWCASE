@@ -1,45 +1,62 @@
-# Evidence and Validation Status
+# Public Showcase — Evidence and Validation Status
 
-**Public repository main checkpoint:** `351b788870514371cc6460f5974dd07809d7c0ba`  
-**Current productization branch:** `productize/public-developer-experience`  
-**Latest verified PR head:** `12121fef0bd852341f99dc7de07dde1a3b07f430` (PR #11; open, not merged)
+**Repository:** icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE  
+**Main checkpoint:** 351b788870514371cc6460f5974dd07809d7c0ba  
+**Active product branch:** productize/public-developer-experience  
+**Current PR:** [#11 — Productize the public developer evaluation experience](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/pull/11)  
+**Latest verified code head:** abac665040601519344c38c944b21b17e7de2feb (PR remains open and unmerged)
 
-## Latest public PostgreSQL lab result
+## Latest CI result
 
-- **CI run #25:** [17/17 tests passed; structured report pipeline passed](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50032711841)
-- **Report artifact:** [Markdown + JSON report ZIP](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50032711841/artifacts/17103264631)
-- **Artifact retention:** 30 days from upload
-- **PostgreSQL:** 16.16 (`postgres:16.16-bookworm`)
+- **Workflow run #?**: [27/27 tests passed; report outcome PASS](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50035517992)
+- **Report artifact:** [Markdown + JSON evidence ZIP](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50035517992/artifacts/17106331842)
+- **PostgreSQL:** 16.16 (postgres:16.16-bookworm)
 - **Python:** 3.12.16
-- **Report outcome:** `PASS`
-- **Report runner commit:** `298a463fd369a74a2766727c7e9eae9a18639610`; the workflow-history commit `12121fef` reran the same suite and report pipeline successfully.
+- **Runtime:** 8.164 seconds for 27 tests
+- **Artifact retention:** 30 days from upload
 
-The CI run records 17 passing tests, generates `report.md` and `report.json`, publishes the Markdown report in the Actions job summary, and uploads both files as an artifact. The report includes stable scenario IDs, threat descriptions, expected outcomes, actual status, duration, commit/runtime/database metadata, and explicit scope limitations.
+This run compiled the package, examples, scripts, and tests; executed all 27 PostgreSQL-backed tests; generated report.md and report.json from actual unittest results; published the Markdown report in the Actions job summary; and uploaded both reports.
+
+## What is included in the public reference implementation
+
+The branch adds guardian-pg-gate 0.1.0, an installable Python package with:
+- A PostgreSQL schema installer and separate NOLOGIN roles for table ownership, SECURITY DEFINER function ownership, permit issuance, and permit execution.
+- issue_permit() for a credential restricted to permit issuance.
+- consume_permit() for a credential restricted to the guarded PostgreSQL function.
+- Deterministic Python JSON parameter hashing.
+- Caller-controlled transactions; the package does not commit behind the caller's back.
+- Separate issuer and executor examples using separate connection credentials.
+- A same-database example where permit consumption and the protected INSERT commit or roll back together.
 
 ## Test inventory
 
-| Test group | Count | Scope |
+| Group | Tests | Coverage |
 |---|---:|---|
-| Atomic permit primitive | 7 | Single use, exact binding, expiry, rollback, client-process termination, lock contention, concurrent race |
-| Database role boundary | 3 | Restricted application login, guarded function, direct table-access denial |
-| SECURITY DEFINER hardening | 7 | Schema control, function tampering, temporary-object shadowing, fixed search path, grants, role separation, default privileges |
-| **Total** | **17** | Synthetic PostgreSQL lab |
+| Atomic permit primitive | 7 | Replay, binding, expiry, rollback, client termination, lock contention, 12-process race |
+| Existing database role boundary | 3 | Restricted app login, guarded function, direct table denial |
+| SECURITY DEFINER hardening | 7 | Schema/function privileges, fixed search path, grants, role separation, shadowing |
+| Installable package integration | 10 | Public API, binding, transaction rollback, issuer/executor separation, role configuration, digest, expiry, function ACL/search_path, 12-process function race |
+| **Total** | **27** | Synthetic PostgreSQL test environment |
 
-## What the public evidence establishes
+## What this evidence establishes
 
-The recorded workflow demonstrates that the listed assertions passed against the exact tested public-repository revision, PostgreSQL image, and Python runtime. The structured report is generated from actual unittest results; the scenario catalog is checked against discovered tests, and mismatches fail the run.
+The exact public branch revision passed the 27 listed assertions against PostgreSQL 16.16 and Python 3.12.16. The installable package's database function was exercised directly, including a 12-process race with exactly one accepted consumer. The report catalog is checked against discovered tests; missing or stale scenario entries fail the report.
 
 ## What is not established
 
-- The public lab does not test Guardian's private implementation.
-- Production deployment or production readiness.
-- Ed25519 signature verification, production key custody, or issuer authentication.
-- RLS policy correctness (the toy role-boundary table does not enable RLS).
-- Resistance to PostgreSQL superusers, DBAs, compromised hosts, or compromised trust roots.
-- Database-server crash recovery, storage failure, failover, or power loss. The SIGKILL test kills a client process only.
-- Provider delivery, provider-side idempotency, reconciliation, or exactly-once external effects.
-- Universal prevention of unauthorized actions or independent security certification.
+- This public implementation does not test Guardian's private repository or complete authorization lifecycle.
+- No Ed25519 permit signature verification, issuer identity authentication, or production key custody.
+- No RLS policy correctness; the reference schema does not enable RLS.
+- No resistance to database superusers, DBAs, compromised hosts, or compromised trust roots.
+- No database-server crash recovery, storage failure, failover, or power-loss proof. Client-process termination is not server crash testing.
+- No external provider delivery, provider-side idempotency, reconciliation, or exactly-once external effect.
+- No production migration/operations readiness, monitoring, backup/restore validation, or independent security certification.
 
-## Evidence publication standard
+A passing run is evidence for the exact scenarios, code revision, database image, and runtime only. It is not a production-security guarantee.
 
-Every result must identify the exact commit, runtime and database versions, test counts, and the property actually exercised. Failed tests and known limitations remain visible. A passing synthetic test must never be generalized into a production guarantee.
+## Repository state
+
+- PR #11 is open and unmerged.
+- Main remains unchanged.
+- No private Guardian code was modified.
+- No deployment was performed.
