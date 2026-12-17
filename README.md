@@ -35,7 +35,8 @@ The public lab is intentionally runnable without access to Guardian's private im
 |---|---|
 | Single-use consumption | One conditional database update consumes a permit once |
 | Exact binding | Action, target, and parameter digest must match |
-| Expiry | Expired permits are rejected, including after lock waiting |\n| Revocation | The trusted issuer can revoke an unused permit; the executor cannot |
+| Expiry | Expired permits are rejected, including after lock waiting |
+| Revocation | The trusted issuer can revoke an unused permit; the executor cannot |
 | Transaction behavior | Rollback leaves an uncommitted permit available |
 | Concurrency | Independent processes race; only one consumption wins |
 | Role separation | Restricted application login cannot directly mutate protected test data |
@@ -74,7 +75,8 @@ The diagram describes the intended separation of responsibilities. It does not i
 
 ## Developer documentation
 
-- [Python API guide](docs/PYTHON_API.md)\n- [Installable package API](src/guardian_pg_gate/__init__.py)
+- [Python API guide](docs/PYTHON_API.md)
+- [Installable package API](src/guardian_pg_gate/__init__.py)
 - [Database schema and least-privilege roles](src/guardian_pg_gate/sql/install.sql)
 - [Demo database setup](examples/setup_demo.sql)
 - [Trusted issuer process](examples/issue_demo_permit.py)
