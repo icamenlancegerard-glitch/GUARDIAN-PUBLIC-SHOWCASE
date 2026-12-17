@@ -313,17 +313,22 @@ For local reproduction, see [Quickstart](../docs/QUICKSTART.md) and
 see [Reproduction and Adversarial Test Guide](../docs/REVIEW_CHALLENGE.md).
 
 
-## Public showcase report pipeline — latest verified result (2026-12-17)
+## Public showcase — installable PostgreSQL permit gate (2026-12-17)
 
-The public showcase now generates scenario-level Markdown and JSON reports from the actual unittest execution. This is separate from the private implementation evidence above.
+This public repository now contains a small installable PostgreSQL reference implementation, separate from the private Guardian implementation.
 
-- **Repository:** `icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE`
-- **PR:** #11, productization branch; open and not merged.
-- **Verified workflow commit:** `12121fef0bd852341f99dc7de07dde1a3b07f430`
-- **CI run #25:** [17/17 passed; report outcome PASS](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50032711841)
-- **Report artifact:** [Downloadable Markdown and JSON report](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50032711841/artifacts/17103264631)
+- **Package:** guardian-pg-gate 0.1.0
+- **Repository:** icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE
+- **PR:** #11; open and unmerged.
+- **Verified code head:** abac665040601519344c38c944b21b17e7de2feb
+- **CI run:** [27/27 tests passed; report outcome PASS](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50035517992)
+- **Report artifact:** [Markdown and JSON report](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50035517992/artifacts/17106331842)
 - **Environment:** PostgreSQL 16.16; Python 3.12.16.
-- **Report contents:** stable scenario IDs, threat, expected outcome, actual pass/fail status, per-test duration, commit/runtime/database metadata, and explicit limitations.
+- **Execution time:** 8.164 seconds for 27 tests.
 - **Artifact retention:** 30 days.
 
-The report runner is part of the public showcase only. It does not validate the private Guardian implementation and does not establish production security, RLS correctness, database-server crash recovery, provider delivery, exactly-once external effects, or independent certification.
+The package exposes issue_permit(), consume_permit(), and parameters_sha256(). It installs separate NOLOGIN roles for table ownership, SECURITY DEFINER function ownership, permit issuance, and permit execution. The executor role cannot directly read or modify the permit table; it can invoke the narrowly granted database function. Issuer and executor sample processes use separate credentials.
+
+The tests include first-use/replay rejection, exact action/target/parameter binding, expiry, rollback behavior, issuer/executor privilege separation, function owner/search_path/PUBLIC EXECUTE checks, and a 12-process concurrent race against the packaged database function. A separate example demonstrates that permit consumption and a protected PostgreSQL INSERT share one transaction and therefore roll back together.
+
+**Boundaries:** this is a reference primitive, not the full Guardian service. It does not establish Ed25519 signature verification, issuer identity authentication, RLS correctness, production key custody, protection against DBAs/superusers/host compromise, server crash recovery, provider idempotency, exactly-once external effects, production readiness, or independent certification. External side effects are not atomic with this PostgreSQL transaction.
