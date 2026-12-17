@@ -8,7 +8,7 @@ The lab uses synthetic identifiers, disposable PostgreSQL 16.16, Python 3.12.16,
 
 ## Run it
 
-Follow the copy-paste [Quickstart](QUICKSTART.md), or run the suite in GitHub Actions:
+Follow the copy-paste [Quickstart](QUICKSTART.md). The disposable local database is defined in `compose.yaml` and starts with `docker compose up -d postgres`. Or run the suite in GitHub Actions:
 
 - Workflow: `.github/workflows/public-postgres-permit-lab.yml`
 - Trigger: pull request, relevant push to `main`, or manual `workflow_dispatch`
