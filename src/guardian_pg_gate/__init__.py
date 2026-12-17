@@ -20,6 +20,7 @@ __all__ = [
     "issue_permit",
     "consume_permit",
     "revoke_permit",
+    "parameters_json",
     "parameters_sha256",
 ]
 
@@ -33,26 +34,30 @@ def _required_text(value: str, field: str) -> str:
     return value
 
 
-def parameters_sha256(parameters: Mapping[str, object]) -> str:
-    """Hash a deterministic JSON representation of Python JSON-compatible values.
+def parameters_json(parameters: Mapping[str, object]) -> str:
+    """Return the exact deterministic JSON text used for parameter binding.
 
-    This uses sorted keys, compact separators, UTF-8, and rejects NaN/Infinity.
-    It is deterministic for supported Python JSON values, but is not advertised
-    as RFC 8785 canonical JSON or as automatically cross-language compatible.
+    Keys are sorted, separators are compact, UTF-8 characters remain unescaped,
+    and NaN/Infinity or non-JSON values are rejected. This is a Python-specific
+    canonical form, not RFC 8785 and not automatically cross-language compatible.
     """
     if not isinstance(parameters, Mapping):
         raise PermitInputError("parameters must be a mapping")
     try:
-        encoded = json.dumps(
+        return json.dumps(
             parameters,
             sort_keys=True,
             separators=(",", ":"),
             ensure_ascii=False,
             allow_nan=False,
-        ).encode("utf-8")
+        )
     except (TypeError, ValueError) as exc:
         raise PermitInputError(f"parameters must contain JSON-compatible values: {exc}") from exc
-    return hashlib.sha256(encoded).hexdigest()
+
+
+def parameters_sha256(parameters: Mapping[str, object]) -> str:
+    """Return the SHA-256 digest of parameters_json(parameters)."""
+    return hashlib.sha256(parameters_json(parameters).encode("utf-8")).hexdigest()
 
 
 def install_schema(conn: psycopg.Connection) -> None:
