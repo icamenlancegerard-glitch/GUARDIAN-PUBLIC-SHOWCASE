@@ -275,43 +275,38 @@ These results support technical evaluation of the tested prototype components. T
 
 ---
 
-## Public showcase PostgreSQL CI lab — separate synthetic evidence (2026-12-16)
+## Public showcase PostgreSQL CI lab — separate synthetic evidence (2026-12-17)
 
 This is a separate, public, standalone test harness. It does not import or test
 the private Guardian implementation.
 
 - **Repository:** `icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE`
-- **Main commit:** `60c28aa487e86856c7e7b8b7a158d1c7dbd71db2`
-- **Workflow run:** [#49927367889](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/49927367889)
+- **Main checkpoint:** `351b788870514371cc6460f5974dd07809d7c0ba`
+- **Tested PR head:** `bad7c712a9e800b4142f0821e8a1e3e0e2bb0a1a`
 - **PostgreSQL:** 16.16 (`postgres:16.16-bookworm`)
 - **Python:** 3.12.16
-- **Result:** 10 tests passed
+- **CI run #11:** [17/17 passed](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50027666407)
+- **CI run #12:** [17/17 passed](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50028030444)
 
-The ten tests cover:
+The 17 tests are grouped as follows:
 
-1. Exact action, target, and parameter-digest binding.
-2. Expired permit rejection.
-3. First consumption and replay rejection.
-4. Explicit transaction rollback.
-5. Expiry while a conditional UPDATE waits on a row lock.
-6. Client-process SIGKILL before commit and rollback after PostgreSQL observes
-   the lost connection.
-7. Twelve independent processes racing for one permit.
-8. Application-role access through a guarded function.
-9. Denial of direct application-role SELECT and UPDATE on the toy table.
-10. Separation of non-login table-owner and function-owner roles from the
-    non-superuser application login.
+| Group | Tests | Scope |
+|---|---:|---|
+| Atomic permit primitive | 7 | One-time consumption, replay and exact binding, expiry, rollback, client disconnect, lock contention, concurrent race |
+| Database role boundary | 3 | Restricted application role and guarded database function |
+| SECURITY DEFINER hardening | 7 | Schema privileges, function protection, temp-object shadowing, fixed search path, grants, role separation, default privileges |
+| **Total** | **17** | Synthetic PostgreSQL lab |
 
-The role-boundary toy table does not enable RLS. The SIGKILL test kills the
-client process, not the PostgreSQL server. Neither test establishes database
-server crash recovery or production deployment security.
+The role-boundary toy table does not enable RLS. The SIGKILL scenario terminates
+the client process, not the PostgreSQL server. These tests do not establish
+database-server crash recovery, storage-failure recovery, failover, or power-loss
+behavior.
 
-These public results are distinct from all private-repository results above.
-They do not validate private Guardian source, Ed25519 verification, key custody,
-the full authorization lifecycle, provider behavior, exactly-once external
-effects, or production security. No independent human security audit is
-established by this CI run.
+These public results are distinct from all private-repository results. They do
+not validate private Guardian source, Ed25519 verification, key custody, the
+full authorization lifecycle, provider behavior, exactly-once external
+effects, or production security.
 
-For local reproduction, see [Public CI Lab](../docs/PUBLIC_CI_LAB.md). For
-reviewer probes and the reporting format, see
-[Independent Review Challenge](../docs/REVIEW_CHALLENGE.md).
+For local reproduction, see [Quickstart](../docs/QUICKSTART.md) and
+[Public CI Lab](../docs/PUBLIC_CI_LAB.md). For the full adversarial test guide,
+see [Reproduction and Adversarial Test Guide](../docs/REVIEW_CHALLENGE.md).
