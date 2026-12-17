@@ -282,11 +282,11 @@ the private Guardian implementation.
 
 - **Repository:** `icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE`
 - **Main checkpoint:** `351b788870514371cc6460f5974dd07809d7c0ba`
-- **Tested PR head:** `bad7c712a9e800b4142f0821e8a1e3e0e2bb0a1a`
+- **Earlier tested PR head:** `bad7c712a9e800b4142f0821e8a1e3e0e2bb0a1a`
 - **PostgreSQL:** 16.16 (`postgres:16.16-bookworm`)
 - **Python:** 3.12.16
 - **CI run #11:** [17/17 passed](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50027666407)
-- **CI run #12:** [17/17 passed](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50028030444)
+- **CI run #12:** [17/17 passed](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50028030444)\n- **CI run #14:** [17/17 passed on PR #11 head `2415ca68487585d8eb05ff1befa33abbc3834660`](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50030706921)
 
 The 17 tests are grouped as follows:
 
