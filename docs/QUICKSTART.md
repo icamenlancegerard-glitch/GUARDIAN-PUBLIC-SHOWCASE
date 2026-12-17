@@ -55,17 +55,20 @@ guardian-pg-gate install
 Provision separate login roles for your trusted issuer and executor services, then grant the matching group role. Do not give the executor the issuer role:
 
 ```sql
-CREATE ROLE my_permit_issuer LOGIN PASSWORD 'use-a-secret-manager';
+CREATE ROLE my_permit_issuer LOGIN;
 GRANT guardian_gate_issuer TO my_permit_issuer;
-CREATE ROLE my_action_executor LOGIN PASSWORD 'use-a-secret-manager';
+CREATE ROLE my_action_executor LOGIN;
 GRANT guardian_gate_executor TO my_action_executor;
+-- Set each login password securely with your database's credential process.
 ```
 
 The examples use separate processes and credentials. The issuer never receives the executor credential, and the executor never receives the issuer or administrator credential. Keep the administrator DSN out of application processes.
 
-After installing the schema and creating the two login roles above, set `PG_ISSUER_DSN` and `PG_EXECUTOR_DSN` to their respective connection strings. Prepare the synthetic ledger table as administrator, then issue and consume a permit:
+After installing the schema and creating the two login roles above, set `PG_ISSUER_DSN` and `PG_EXECUTOR_DSN` to their respective connection strings (with passwords supplied securely). Prepare the synthetic ledger table as administrator, then issue and consume a permit:
 
 ```bash
+export PG_ISSUER_DSN='postgresql://my_permit_issuer:ISSUER_SECRET@localhost:5432/guardian_public_lab'
+export PG_EXECUTOR_DSN='postgresql://my_action_executor:EXECUTOR_SECRET@localhost:5432/guardian_public_lab'
 psql "$PG_DSN" -v ON_ERROR_STOP=1 -f examples/setup_demo.sql
 python examples/issue_demo_permit.py  # copy the printed UUID
 PERMIT_ID='PASTE_PRINTED_UUID' python examples/execute_demo_action.py
