@@ -66,7 +66,7 @@ jobs:
         with:
           python-version: "3.12.16"
       - name: Install pinned test dependency
-        run: python -m pip install --disable-pip-version-check -r tests/public_postgres_lab/requirements.txt
+        run: python -m pip install --disable-pip-version-check -e .
       - name: Record runtime versions
         run: |
           python --version
