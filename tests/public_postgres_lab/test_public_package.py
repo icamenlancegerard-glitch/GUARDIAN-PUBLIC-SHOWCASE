@@ -1,6 +1,7 @@
 """Integration tests for the installable guardian-pg-gate reference package."""
 from __future__ import annotations
 
+import multiprocessing
 import os
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -21,6 +22,24 @@ def admin_dsn() -> str:
     if not value:
         raise RuntimeError("PG_DSN must point to the disposable PostgreSQL lab")
     return value
+
+
+
+def _consume_gate_worker(dsn, permit_id, parameters, barrier, output):
+    try:
+        barrier.wait(timeout=15)
+        with psycopg.connect(dsn) as conn:
+            conn.execute("SET ROLE guardian_gate_executor")
+            accepted = consume_permit(
+                conn,
+                permit_id=permit_id,
+                action="ledger.credit",
+                target="synthetic-account-001",
+                parameters=parameters,
+            )
+        output.put(("ok", accepted))
+    except BaseException as exc:
+        output.put(("error", f"{type(exc).__name__}: {exc}"))
 
 
 class PublicPackageIntegrationTests(unittest.TestCase):
@@ -154,6 +173,40 @@ class PublicPackageIntegrationTests(unittest.TestCase):
             self.assertFalse(row[3], row[0])
             self.assertFalse(row[4], row[0])
             self.assertFalse(row[5], row[0])
+
+
+    def test_package_function_race_has_exactly_one_winner(self):
+        permit_id, params = self._issue()
+        workers = 12
+        ctx = multiprocessing.get_context("spawn")
+        barrier = ctx.Barrier(workers)
+        output = ctx.Queue()
+        processes = [
+            ctx.Process(
+                target=_consume_gate_worker,
+                args=(admin_dsn(), permit_id, params, barrier, output),
+            )
+            for _ in range(workers)
+        ]
+        try:
+            for process in processes:
+                process.start()
+            results = [output.get(timeout=30) for _ in range(workers)]
+            for process in processes:
+                process.join(timeout=10)
+                self.assertFalse(process.is_alive(), "gate worker did not exit")
+                self.assertEqual(process.exitcode, 0)
+            errors = [item for item in results if item[0] != "ok"]
+            self.assertEqual(errors, [], f"gate worker errors: {errors}")
+            winners = sum(1 for _, accepted in results if accepted)
+            self.assertEqual(winners, 1, f"expected one gate winner, got {winners}")
+        finally:
+            for process in processes:
+                if process.is_alive():
+                    process.terminate()
+                    process.join(timeout=5)
+            output.close()
+            output.join_thread()
 
     def test_package_function_has_fixed_search_path_and_narrow_grants(self):
         with psycopg.connect(admin_dsn()) as conn:
