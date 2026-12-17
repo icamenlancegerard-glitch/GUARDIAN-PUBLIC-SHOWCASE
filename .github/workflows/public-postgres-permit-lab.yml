@@ -12,6 +12,7 @@ on:
       - "evidence/STATUS.md"
       - "evidence/TEST_EVIDENCE.md"
       - "docs/SECURITY_DEFINER_HARDENING.md"
+      - "compose.yaml"
   push:
     branches: [main]
     paths:
@@ -68,4 +69,21 @@ jobs:
           python --version
           python -c "import os, psycopg; conn = psycopg.connect(os.environ['PG_DSN']); print('PostgreSQL:', conn.execute('SHOW server_version').fetchone()[0]); conn.close()"
       - name: Run isolated PostgreSQL primitive tests
-        run: python -m unittest discover -s tests/public_postgres_lab -p "test_*.py" -v
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests/public_postgres_lab -p "test_*.py" -v 2>&1 | tee /tmp/public-lab-tests.log
+          test_status=${PIPESTATUS[0]}
+          {
+            echo "## Public PostgreSQL lab"
+            echo
+            echo "- Commit: `${GITHUB_SHA}`"
+            echo "- PostgreSQL: `postgres:16.16-bookworm`"
+            echo "- Python: `3.12.16`"
+            echo
+            echo '### Test output'
+            echo '```text'
+            cat /tmp/public-lab-tests.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$test_status"
