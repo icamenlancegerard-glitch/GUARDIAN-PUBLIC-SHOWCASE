@@ -73,6 +73,7 @@ class PublicPackageIntegrationTests(unittest.TestCase):
     def test_public_api_first_use_and_replay(self):
         permit_id, params = self._issue()
         with psycopg.connect(admin_dsn()) as conn:
+            conn.execute("SET ROLE guardian_gate_function_owner")
             self.assertTrue(consume_permit(
                 conn, permit_id=permit_id, action="ledger.credit",
                 target="synthetic-account-001", parameters=params,
@@ -85,6 +86,7 @@ class PublicPackageIntegrationTests(unittest.TestCase):
     def test_public_api_rejects_action_target_and_parameter_mismatch(self):
         permit_id, params = self._issue()
         with psycopg.connect(admin_dsn()) as conn:
+            conn.execute("SET ROLE guardian_gate_function_owner")
             self.assertFalse(consume_permit(
                 conn, permit_id=permit_id, action="ledger.debit",
                 target="synthetic-account-001", parameters=params,
@@ -337,6 +339,7 @@ class PublicPackageIntegrationTests(unittest.TestCase):
     def test_expired_permit_is_rejected(self):
         permit_id, params = self._issue()
         with psycopg.connect(admin_dsn()) as conn:
+            conn.execute("SET ROLE guardian_gate_function_owner")
             conn.execute(
                 "UPDATE guardian_gate.permits "
                 "SET expires_at = clock_timestamp() - interval '5 seconds' "
