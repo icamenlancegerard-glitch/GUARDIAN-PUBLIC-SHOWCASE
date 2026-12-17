@@ -113,6 +113,17 @@ class LabResult(unittest.TextTestResult):
         super().__init__(*args, **kwargs)
         self.case_results = {}
         self.started_at = {}
+        self.run_started_at = None
+        self.elapsed_seconds = None
+
+    def startTestRun(self):
+        self.run_started_at = time.monotonic()
+        super().startTestRun()
+
+    def stopTestRun(self):
+        if self.run_started_at is not None:
+            self.elapsed_seconds = round(time.monotonic() - self.run_started_at, 4)
+        super().stopTestRun()
 
     @staticmethod
     def _parent(test):
@@ -197,7 +208,7 @@ def main():
     started = datetime.now(timezone.utc)
     runner = LabRunner(verbosity=2)
     result = runner.run(suite)
-    elapsed = round(result.stopTime - result.startTime, 4) if hasattr(result, "stopTime") else None
+    elapsed = result.elapsed_seconds
 
     scenarios = []
     for test_key in sorted(discovered):
@@ -215,7 +226,7 @@ def main():
             "threat": meta.get("threat", "No catalog entry."),
             "expected": meta.get("expected", "No expected result documented."),
             "actual": observed.get("detail") if observed.get("status") in ("FAIL", "ERROR") else {
-                "PASS": "Test assertions completed successfully.",
+                "PASS": "Observed behavior matched all scenario assertions.",
                 "SKIP": f"Skipped: {observed.get('detail', 'no reason supplied')}",
                 "NOT RUN": "Test did not execute.",
             }.get(observed.get("status"), observed.get("status", "Unknown")),
