@@ -49,7 +49,7 @@ The package executor's direct ledger INSERT check and the separate four-operatio
 4. Are there transaction, isolation-level, lock-wait, rollback, or concurrent-call cases where a protected effect occurs without a durable one-time permit consumption—or vice versa?
 5. Can malformed parameters, digest confusion, duplicate references, or unexpected SQL values create an effect that the test suite does not anticipate?
 6. Are the tests independent of order, repeatable after partial setup, and capable of detecting a deliberately weakened grant?
-7. Does the clean-room install test accurately install the source revision under test, including in a fork-based pull request?
+7. Does the clean-room install test fetch the exact source revision from the pull request's head repository, including when the PR originates from a public fork? The workflow now selects the PR head repository and SHA rather than assuming the commit exists in the base repository.
 
 ## Known limits — explicitly out of scope
 
