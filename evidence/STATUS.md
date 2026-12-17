@@ -2,21 +2,21 @@
 
 **Repository:** icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE  
 **Main branch:** `main`  
-**Current main commit:** `103bd6b9181552b047e72789eae0911c7ef14425`  
+**Last verified main revision:** `103bd6b9181552b047e72789eae0911c7ef14425`  
 **PR #11:** [merged](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/pull/11)  
 **PR #12:** [merged](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/pull/12)  
 **Baseline date:** 2026-12-17
 
-## Current main revision and latest PR validation
+## Last verified main revision and CI evidence
 
-- **Current main commit:** `103bd6b9181552b047e72789eae0911c7ef14425`
+- **Last verified main revision:** `103bd6b9181552b047e72789eae0911c7ef14425`
 - **PR #12:** merged by squash merge.
 - **Latest validation:** [workflow run #67 — success](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50038447672)
 - **Tested PR merge ref:** `a76e79b2f5303529f49dbdbefca08fd07d196411`
 - **Report artifact:** [Markdown + JSON](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50038447672/artifacts/17108146279)
 - **Result:** 29 passed, 0 failed, 0 errors, 0 skipped; 7.2378 seconds.
 
-Run #67 was triggered by the pull-request event and tested PR #12's merge ref before squash merge. It is not a post-merge push run on commit `103bd6b`.
+Run #67 was triggered by the pull-request event and tested PR #12's merge ref before squash merge. The subsequent post-merge push run #68 succeeded on exact main commit `103bd6b`. [Run #68](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50040099027) completed the PostgreSQL lab job and report artifact upload. Its scenario-level counts and runtime have not been independently inspected here; use the linked artifact before quoting them. The phrase “last verified” describes this evidence checkpoint, not a promise that the branch head cannot advance.
 
 ## Historical PR #11 post-merge CI result
 
@@ -63,11 +63,11 @@ A passing test suite is evidence only for the assertions exercised against the e
 ## Repository state at this checkpoint
 
 - PR #11 is merged into `main`.
-- Post-merge CI run #64 is successful.
+- Post-merge CI run #68 on `103bd6b` is successful; run #64 is historical evidence.
 - Private Guardian repository was not modified.
 - No deployment was performed.
 
 
 ## Current limitations
 
-The successful PR #12 validation covers the documented public lab assertions only. It is not a production-security guarantee, does not test the private Guardian repository, and does not establish exactly-once external effects or independent certification. No post-merge push-triggered CI run has been observed for commit `103bd6b`.
+The successful PR #12 validation covers the documented public lab assertions only. It is not a production-security guarantee, does not test the private Guardian repository, and does not establish exactly-once external effects or independent certification. A post-merge push-triggered CI run (#68) has been observed and succeeded for commit `103bd6b`.
