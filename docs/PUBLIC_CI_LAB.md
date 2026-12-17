@@ -12,7 +12,7 @@ This repository now includes `guardian-pg-gate`, a small Python package implemen
 
 The Python API exposes `issue_permit(conn, ...)`, `consume_permit(conn, ...)`, and `parameters_sha256(...)`. Both issue and consume operations leave transaction control to the caller. The executor can call the SECURITY DEFINER function but has no direct table privileges. Parameter hashing uses deterministic Python JSON serialization; it is not RFC 8785 and is not claimed to be automatically cross-language compatible. The public API refuses to issue already-expired permits, while the database checks expiry against its own clock at consumption time.
 
-See [the same-database transaction example](../examples/same_database_effect.py). It demonstrates the important atomicity boundary: when permit consumption and a protected database write use the same PostgreSQL transaction, both commit or roll back together. This does not make external API calls or provider effects atomic.
+See the separate [issuer](../examples/issue_demo_permit.py) and [executor](../examples/execute_demo_action.py) processes plus [demo table setup](../examples/setup_demo.sql). The issuer and executor receive different credentials. Permit consumption and the protected database write share one PostgreSQL transaction, so both commit or roll back together. This does not make external API calls or provider effects atomic.
 
 ## Run it
 
