@@ -113,6 +113,7 @@ class LabResult(unittest.TextTestResult):
         super().__init__(*args, **kwargs)
         self.case_results = {}
         self.started_at = {}
+        self.passed = 0
         self.run_started_at = None
         self.elapsed_seconds = None
 
@@ -145,6 +146,7 @@ class LabResult(unittest.TextTestResult):
         super().stopTest(test)
 
     def addSuccess(self, test):
+        self.passed += 1
         self.case_results[self._parent(test).id()] = {"status": "PASS"}
         super().addSuccess(test)
 
@@ -235,7 +237,7 @@ def main():
         })
 
     counts = {
-        "passed": len(result.successes),
+        "passed": result.passed,
         "failed": len(result.failures),
         "errors": len(result.errors),
         "skipped": len(result.skipped),
