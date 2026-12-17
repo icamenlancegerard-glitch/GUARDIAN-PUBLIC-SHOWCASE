@@ -320,11 +320,11 @@ This public repository now contains a small installable PostgreSQL reference imp
 - **Package:** guardian-pg-gate 0.1.0
 - **Repository:** icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE
 - **PR:** #11; open and unmerged.
-- **Verified code head:** 3ef93faf311d662a97fa98192b49a21a666a99dd
-- **CI run:** [28/28 tests passed; report outcome PASS](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50036194108)
-- **Report artifact:** [Markdown and JSON report](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50036194108/artifacts/17107581747)
+- **Verified code head:** d287fd9892d4a12a1c5dcd320ce1bef27314e06e
+- **CI run:** [29/29 tests passed; report outcome PASS](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50037010408)
+- **Report artifact:** [Markdown and JSON report](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50036194108/artifacts/17106632587)
 - **Environment:** PostgreSQL 16.16; Python 3.12.16.
-- **Execution time:** 8.395 seconds for 28 tests.
+- **Execution time:** 7.165 seconds for 29 tests.
 - **Artifact retention:** 30 days.
 
 The package exposes issue_permit(), consume_permit(), revoke_permit(), and parameters_sha256(). It installs separate NOLOGIN roles for table ownership, SECURITY DEFINER function ownership, permit issuance, and permit execution. The executor role cannot directly read or modify the permit table; it can invoke the narrowly granted database function. The issuer can create and revoke unconsumed permits but cannot alter their action, target, parameter digest, or consumed state. Issuer and executor sample processes use separate credentials.
