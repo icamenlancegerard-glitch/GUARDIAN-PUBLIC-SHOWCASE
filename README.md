@@ -23,7 +23,7 @@ For the repository checkout, use `python -m pip install -e .` and follow the [Qu
 - [Quickstart](docs/QUICKSTART.md) — prerequisites and copy-paste commands.
 - `docker compose up -d postgres` — start the disposable local database.
 - [Public CI Lab](docs/PUBLIC_CI_LAB.md) — test design, database behavior, and local execution.
-- [CI workflow history](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/workflows/457185769) — current runs publish a scenario-level report; [the latest report-backed run](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50037010408) passed 17/17 on commit `db216fd`.
+- [CI workflow history](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/workflows/457185769) — [post-merge `main` run #64](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50037656300) passed **29/29** on merge commit `1333a3a`; [download the Markdown + JSON report artifact](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50037656300/artifacts/17106837869).
 - [Test report format](docs/PUBLIC_CI_LAB.md#test-reports) — each run publishes scenario-level Markdown and JSON evidence as a downloadable workflow artifact.
 - [SECURITY DEFINER Hardening Kit](docs/SECURITY_DEFINER_HARDENING.md) — seven focused privilege-boundary probes.
 
