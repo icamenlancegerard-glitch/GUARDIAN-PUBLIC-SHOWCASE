@@ -1,93 +1,63 @@
-# Evidence and Validation Status
+# Public Showcase — Evidence and Validation Status
 
-**Status: research prototype. Private implementation evidence snapshot reviewed 2026-12-10; public showcase lab checkpoint updated 2026-12-16.**
+**Repository:** icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE  
+**Main checkpoint:** 351b788870514371cc6460f5974dd07809d7c0ba  
+**Active product branch:** productize/public-developer-experience  
+**Current PR:** [#11 — Productize the public developer evaluation experience](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/pull/11)  
+**Latest verified code head:** d287fd9892d4a12a1c5dcd320ce1bef27314e06e (PR remains open and unmerged)
 
-A passing test establishes only the behavior exercised by that test, against the exact revision and environment recorded below. CI success is not production security certification or an independent audit.
+## Latest CI result
 
-## Current implementation checkpoint
-
-The private implementation repository `icamenlancegerard-glitch/the-guardian` has current `main` at:
-
-`6015f2868e17f9fad209da08024657337fad380b`
-
-Merged work includes PR #183 (A+B), #185 (C), #186 (D), #187 (E, separated-authority bootstrap) and the hardening PRs #191, #192 and #193. See [Test Evidence](TEST_EVIDENCE.md) for the exact tested revisions.
-
-**The latest `main` commit has no post-merge CI result** because the five push-triggered runs are recorded as failed, but job steps and logs are unavailable to establish why. Do not label this a billing failure or a code failure without further evidence; each merged head was tested before merge.
-
-## Public showcase PostgreSQL CI lab (separate from private implementation)
-
-The public showcase now contains a standalone synthetic PostgreSQL lab. It is
-not the private Guardian implementation and must not be represented as testing
-that implementation.
-
-- **Public repository:** `icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE`
-- **Public main commit:** `60c28aa487e86856c7e7b8b7a158d1c7dbd71db2`
-- **PostgreSQL:** 16.16 (`postgres:16.16-bookworm`)
+- **CI run:** [29/29 tests passed; report outcome PASS](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50037010408)
+- **Report artifact:** [Markdown + JSON evidence ZIP](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50036194108/artifacts/17106632587)
+- **PostgreSQL:** 16.16 (postgres:16.16-bookworm)
 - **Python:** 3.12.16
-- **CI run:** [#49927367889](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/49927367889)
-- **Result:** 10 tests passed
+- **Runtime:** 7.165 seconds for 29 tests
+- **Artifact retention:** 30 days from upload
 
-The public tests cover conditional one-use consumption, replay and exact binding,
-expiry, explicit rollback, client-process SIGKILL before commit, expiry during
-row-lock contention, a 12-process race, and a toy PostgreSQL role/function
-boundary. The toy role test does not enable RLS.
+This run compiled the package, examples, scripts, and tests; executed all 29 PostgreSQL-backed tests; generated report.md and report.json from actual unittest results; published the Markdown report in the Actions job summary; and uploaded both reports.
 
-See [Public CI Lab](../docs/PUBLIC_CI_LAB.md) for test details and
-[Independent Review Challenge](../docs/REVIEW_CHALLENGE.md) for reproducibility
-and reviewer questions.
+## What is included in the public reference implementation
 
-This result does not change the private implementation's evidence status
-above. It does not establish Guardian production security, cryptographic
-verification, provider delivery, exactly-once external effects, or an
-independent security audit.
+The branch adds guardian-pg-gate 0.1.0, an installable Python package with:
+- A PostgreSQL schema installer and separate NOLOGIN roles for table ownership, SECURITY DEFINER function ownership, permit issuance, and permit execution.
+- issue_permit() for a credential restricted to permit issuance.
+- consume_permit() for a credential restricted to the guarded PostgreSQL function.
+- revoke_permit() for issuer-only revocation of unconsumed permits.
+- Deterministic Python JSON parameter hashing.
+- Caller-controlled transactions; the package does not commit behind the caller's back.
+- Separate issuer and executor examples using separate connection credentials.
+- A same-database example where permit consumption and the protected INSERT commit or roll back together.
 
-## Publicly stated project status
+## Test inventory
 
-| Area | Public status |
-|---|---|
-| MCP authorization request path | Implemented and covered by tests; current path deliberately returns HOLD and does not issue permits or execute actions |
-| Universal Action Permits | Implemented and covered by main-branch tests; prototype key/issuer registries are not production KMS |
-| Local single-use redemption | SQLite primitive implemented and covered by tests; distinct from hosted PostgreSQL executor |
-| PostgreSQL synthetic enforcement | Tested in disposable PostgreSQL labs; exact branch/revision boundaries are documented in Test Evidence |
-| Bootstrap authority separation | Merged to main; tested in PostgreSQL 16 and 18 synthetic labs at the heads recorded in Test Evidence |
-| Real PostgreSQL session-kill fault injection for bootstrap cleanup | Run in CI on PostgreSQL 16 and 18 for chosen injection points; not exhaustive |
-| Stripe adapter | Offline FakeStripeGateway tests only; real Stripe test-mode integration not established |
-| Human approval identity | Not established as independently verified identity |
-| Human security review | Not performed; all reviews so far were AI-assisted |
-| Open hardening items | Tracked privately; installation-credential handling after install is an open design decision |
-| Production key custody / KMS | Not established |
-| Hosted production deployment | Not established |
-| Independent security audit | Not performed |
-| Customer / live-system validation | Not performed |
-| Production readiness | Not established; not claimed |
+| Group | Tests | Coverage |
+|---|---:|---|
+| Atomic permit primitive | 7 | Replay, binding, expiry, rollback, client termination, lock contention, 12-process race |
+| Existing database role boundary | 3 | Restricted app login, guarded function, direct table denial |
+| SECURITY DEFINER hardening | 7 | Schema/function privileges, fixed search path, grants, role separation, shadowing |
+| Installable package integration | 12 | Public API, binding, transaction rollback, issuer/executor separation, role configuration, digest, expiry, issuer-only revocation, function ACL/search_path, 12-process function race |
+| **Total** | **29** | Synthetic PostgreSQL test environment |
 
-## Verified CI checkpoints
+## What this evidence establishes
 
-See [Test Evidence](TEST_EVIDENCE.md), section 2, for the exact tested revisions and results. This file does not duplicate them, to avoid the two drifting apart.
+The exact public branch revision passed the 29 listed assertions against PostgreSQL 16.16 and Python 3.12.16. The installable package's database function was exercised directly, including a 12-process race with exactly one accepted consumer. The report catalog is checked against discovered tests; missing or stale scenario entries fail the report.
 
-## Evidence publication policy
+## What is not established
 
-Every published result should include:
+- This public implementation does not test Guardian's private repository or complete authorization lifecycle.
+- No Ed25519 permit signature verification, issuer identity authentication, or production key custody.
+- No RLS policy correctness; the reference schema does not enable RLS.
+- No resistance to database superusers, DBAs, compromised hosts, or compromised trust roots.
+- No database-server crash recovery, storage failure, failover, or power-loss proof. Client-process termination is not server crash testing.
+- No external provider delivery, provider-side idempotency, reconciliation, or exactly-once external effect.
+- No production migration/operations readiness, monitoring, backup/restore validation, or independent security certification.
 
-- exact repository and commit revision
-- test name and scope
-- database/runtime/provider version where relevant
-- whether the result is local, CI, staging, or production
-- pass/fail totals and skipped tests
-- known limitations and unresolved findings
+A passing run is evidence for the exact scenarios, code revision, database image, and runtime only. It is not a production-security guarantee.
 
-Do not publish private source code, migrations, credentials, signing keys, secrets, raw internal logs, or sensitive reproduction steps.
+## Repository state
 
-## What is not being claimed
-
-- No claim that all attack paths have been tested.
-- No claim that passing tests prove the absence of vulnerabilities.
-- No claim that private CI results are independently reproducible by public readers.
-- No claim that the prototype protects live money, production credentials, or real external accounts.
-- No claim of production deployment, independent audit, certification, or customer validation.
-- No claim that the latest `main` commit has a post-merge CI result (see above).
-- No claim of human security review.
-
-## Review and collaboration
-
-Technical reviewers may request a scoped discussion of architecture and validation evidence through the maintainer's GitHub profile. Access to private implementation or internal evidence is not automatic and requires a separately agreed review process.
+- PR #11 is open and unmerged.
+- Main remains unchanged.
+- No private Guardian code was modified.
+- No deployment was performed.

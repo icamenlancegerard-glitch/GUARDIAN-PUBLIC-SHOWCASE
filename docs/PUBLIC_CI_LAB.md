@@ -2,106 +2,67 @@
 
 ## Purpose
 
-This repository now contains a small, independently runnable PostgreSQL lab
-for one narrow property: a conditional database update can make a permit
-consumption operation single-use under concurrent requests.
+This repository contains a runnable synthetic PostgreSQL lab for a narrow enforcement property: a conditional database update can make permit consumption single-use under concurrent requests, while a restricted application role reaches protected state only through a constrained database function.
 
-The lab uses synthetic identifiers, a disposable PostgreSQL 16.16 service, a
-pinned Python 3.12.16 runtime, and a test-only database account. The workflow
-pins its GitHub Actions dependencies to full commit SHAs and requests only
-read access to repository contents. It does not connect to Guardian's private source
-repository, payment providers, live accounts, or production data.
+The lab uses synthetic identifiers, disposable PostgreSQL 16.16, Python 3.12.16, and test-only database roles. The GitHub Actions workflow pins its actions to full commit SHAs, requests only `contents: read`, and uses no repository secrets. It does not connect to Guardian's private source repository, payment providers, live accounts, or production data.
 
-## Run in GitHub Actions
+## Installable reference implementation
 
-The workflow is:
+This repository now includes `guardian-pg-gate`, a small Python package implementing the PostgreSQL single-use permit primitive as a developer-facing API. Install it with `python -m pip install -e .`. The `guardian-pg-gate install` command installs the schema and creates four restricted NOLOGIN group roles. Use a database administrator only for installation; provision separate LOGIN roles and grant them `guardian_gate_issuer` or `guardian_gate_executor`. Never give the executor the issuer role.
 
-`.github/workflows/public-postgres-permit-lab.yml`
+The Python API exposes `issue_permit(conn, ...)`, `consume_permit(conn, ...)`, `revoke_permit(conn, ...)`, and `parameters_sha256(...)`. See the [Python API guide](PYTHON_API.md) for installation, role provisioning, return values, and transaction semantics. The issuer can revoke an unused permit; the executor cannot revoke or issue permits. Both issue and consume operations leave transaction control to the caller. The executor can call the SECURITY DEFINER function but has no direct table privileges. Parameter hashing uses deterministic Python JSON serialization; it is not RFC 8785 and is not claimed to be automatically cross-language compatible. The public API refuses to issue already-expired permits, while the database checks expiry against its own clock at consumption time.
 
-It runs on pull requests and pushes to `main` when the lab files change, and
-can also be started manually with `workflow_dispatch`. It requests only
-`contents: read` and uses no repository secrets.
+See the separate [issuer](../examples/issue_demo_permit.py) and [executor](../examples/execute_demo_action.py) processes plus [demo table setup](../examples/setup_demo.sql). The issuer and executor receive different credentials. Permit consumption and the protected database write share one PostgreSQL transaction, so both commit or roll back together. This does not make external API calls or provider effects atomic.
 
-## Run locally
+## Run it
 
-Requirements: Python 3.12.16 and a disposable PostgreSQL 16.16 database.
+Follow the copy-paste [Quickstart](QUICKSTART.md). The disposable local database is defined in `compose.yaml` and starts with `docker compose up -d postgres`. Or run the suite in GitHub Actions:
 
-```bash
-python -m pip install -r tests/public_postgres_lab/requirements.txt
-export PG_DSN='postgresql://USER:PASSWORD@HOST:5432/DATABASE'
-python -m unittest discover -s tests/public_postgres_lab -p 'test_*.py' -v
-```
+- Workflow: `.github/workflows/public-postgres-permit-lab.yml`
+- Trigger: pull request, relevant push to `main`, or manual `workflow_dispatch`
+- Runtime: Python 3.12.16
+- Database: `postgres:16.16-bookworm`
+- Test command: `python scripts/run_public_lab.py --output-dir artifacts/public-lab-report`
+- Reports: `artifacts/public-lab-report/report.md` and `report.json`
 
-The database user needs permission to create the test table. Use a disposable
-database only; the test creates `public.guardian_public_permits`.
+## Test coverage
 
-## What the tests exercise
+The tests are grouped into four areas:
 
-- First consumption succeeds; replay is rejected.
-- Action, target, and parameter-digest bindings must match exactly.
-- Expired permits are rejected using PostgreSQL's clock.
-- An explicit transaction rollback leaves the permit unconsumed.
-- Killing a client process with SIGKILL after its UPDATE but before COMMIT causes
-  PostgreSQL to roll back that disconnected session's open transaction; the
-  permit can then be consumed by a new client.
-- A permit that expires while its UPDATE is blocked by another transaction's row lock is rejected after the lock is released.
-- Twelve independent processes racing for one permit produce one winner.
-- A separate non-superuser application role cannot directly read or update the
-  permit table, but can execute a narrowly granted SECURITY DEFINER function.
-- The function owner and table owner are distinct non-login, non-superuser roles;
-  neither has BYPASSRLS. The function owner receives only the table privileges
-  needed for the guarded update.
+- **Atomic permit primitive (7):** first consumption, replay rejection, exact action/target/parameter binding, expiry, explicit rollback, client-process SIGKILL before commit, expiry during row-lock contention, and a 12-process race.
+- **Database role boundary (3):** restricted application access through a guarded function and denial of direct access to the toy permit table.
+- **Installable package integration (12):** public API first-use/replay, exact binding, same-transaction rollback, executor role boundary, restricted group roles, deterministic parameter hashing, expiry, issuer-only revocation, function ACL/search_path, and a 12-process race through the installed function.
+- **SECURITY DEFINER hardening (7):** protected schema privileges, function replacement/drop/ownership denial, temporary-object shadowing, fixed search path and grants, direct table privilege denial, owner-role separation, and default privilege behavior.
 
-The central operation is one conditional `UPDATE ... WHERE consumed_at IS NULL
-... RETURNING` statement. PostgreSQL row locking and predicate re-evaluation
-make the update atomic for this test scenario. The lock-contention test also
-checks that the expiry predicate is evaluated against the database clock after
-a blocked UPDATE resumes, rather than accepting a permit that expired while
-waiting.
+The current suite contains 29 tests across the original 17 PostgreSQL primitive and hardening scenarios plus twelve package integration scenarios.
 
-The SIGKILL test kills the client process, not the PostgreSQL server. It checks
-that after PostgreSQL observes the lost client connection, the uncommitted
-transaction is rolled back. It is not a database-server crash, storage-failure,
-failover, or power-loss test.
+The central operation is one conditional `UPDATE ... WHERE consumed_at IS NULL ... RETURNING` statement. PostgreSQL row locking and predicate re-evaluation make the update atomic for the tested scenario. The lock-contention test checks that the expiry predicate is evaluated against the database clock after a blocked update resumes.
 
-The role-boundary demonstration uses a separate application login. The CI
-superuser provisions the toy roles and schema, but the application tests connect
-as `guardian_lab_app`. The function is owned by a non-login function-owner role
-that is not the table owner. The app role receives schema USAGE and function
-EXECUTE, but no direct table privileges.
+The SIGKILL test kills the client process, not the PostgreSQL server. It checks that after PostgreSQL observes the lost client connection, the uncommitted transaction is rolled back. It is not a database-server crash, storage-failure, failover, or power-loss test.
 
-This is an intentionally small example of PostgreSQL privilege separation. It
-does not reproduce Guardian's private role names, grants, schema, or function
-implementation. Although the roles are checked for `NOSUPERUSER` and
-`NOBYPASSRLS`, the toy table does not enable row-level security, so the tests
-do not establish RLS policy correctness or resistance to a database
-administrator.
+The role-boundary demonstration uses a separate restricted application login. The function owner and table owner are distinct non-login, non-superuser roles. The app role receives schema USAGE and function EXECUTE, but no direct table privileges.
 
-## What this does NOT establish
+## Test reports
 
-This is a standalone database-primitive demonstration, **not a test of
-Guardian's private implementation**. It does not test or establish:
+The standard-library runner maps every discovered test to a stable scenario ID and records the threat, expected outcome, actual result, status, and duration. It validates that the test catalog and discovered tests match; an unmapped test or stale catalog entry fails the run.
 
-- Ed25519 signature verification or key custody.
+Each run writes a Markdown report for people and a JSON report for automation. GitHub Actions publishes the Markdown report in the job summary and uploads both files as the `public-postgres-lab-report` artifact (30-day retention), including when tests fail after report generation. A report records the commit, Python version, PostgreSQL server version, duration, test counts, and explicit limitations. A `PASS` applies only to the listed synthetic scenarios.
+
+## Security boundaries
+
+This is a standalone PostgreSQL reference implementation and synthetic integration lab, **not a test of Guardian's private implementation**. It does not test or establish:
+
+- Ed25519 signature verification, issuer authentication, or key custody.
 - Authentication of the issuer, adapter, worker, or human approver.
-- Guardian's policy engine, API, application adapter, or full authorization
-  lifecycle.
-- Guardian's private privilege separation, RLS policy correctness,
-  SECURITY DEFINER implementation, or resistance to a database
-  administrator/superuser. The public toy role lab checks only its own
-  narrowly defined grants and role attributes.
-- Provider idempotency, real external delivery, reconciliation, or exactly-once
-  effects.
-- Production deployment security or independent security review.
+- Guardian's policy engine, API, application adapter, or full authorization lifecycle.
+- Guardian's private privilege separation, RLS policy correctness, SECURITY DEFINER implementation, or resistance to a database administrator/superuser.
+- Provider idempotency, real external delivery, reconciliation, or exactly-once effects.
+- Atomicity between this database and external systems.
+- Production migration operations, backup/restore, failover, monitoring, or operational readiness.
+- Production deployment security or certification.
 
-A green CI run means only that these exact synthetic tests passed against the
-recorded workflow revision, Python runtime, and PostgreSQL image. It is not a Guardian security
-certification or production-security claim.
+The toy role-boundary table does not enable RLS. The tests do not establish RLS policy correctness or resistance to a database administrator. A green CI run means only that the exact synthetic tests passed against the recorded workflow revision, runtime, and database image.
 
 ## Relationship to Guardian
 
-The public showcase remains a sanitized project repository. Guardian's
-implementation, migrations, private integration tests, signing material, and
-internal credentials remain private. This lab is a public educational and
-reproducibility artifact for one database-level idea; it must not be described
-as the private Guardian test suite.
+The public showcase is a developer evaluation surface for selected architecture ideas and database-level enforcement primitives. Guardian's full implementation, migrations, private integration tests, signing material, and internal credentials remain private. Do not describe this lab as the private Guardian test suite or as a deployable release of the full Guardian service.

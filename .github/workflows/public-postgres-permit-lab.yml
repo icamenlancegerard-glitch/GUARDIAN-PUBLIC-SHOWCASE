@@ -5,15 +5,37 @@ on:
     paths:
       - ".github/workflows/public-postgres-permit-lab.yml"
       - "tests/public_postgres_lab/**"
+      - "pyproject.toml"
+      - "src/**"
+      - "examples/**"
+      - "scripts/run_public_lab.py"
       - "docs/PUBLIC_CI_LAB.md"
+      - "docs/PYTHON_API.md"
+      - "docs/QUICKSTART.md"
+      - "docs/REVIEW_CHALLENGE.md"
+      - "README.md"
+      - "evidence/STATUS.md"
+      - "evidence/TEST_EVIDENCE.md"
       - "docs/SECURITY_DEFINER_HARDENING.md"
+      - "compose.yaml"
   push:
     branches: [main]
     paths:
       - ".github/workflows/public-postgres-permit-lab.yml"
       - "tests/public_postgres_lab/**"
+      - "pyproject.toml"
+      - "src/**"
+      - "examples/**"
+      - "scripts/run_public_lab.py"
       - "docs/PUBLIC_CI_LAB.md"
+      - "docs/PYTHON_API.md"
+      - "docs/QUICKSTART.md"
+      - "docs/REVIEW_CHALLENGE.md"
+      - "README.md"
+      - "evidence/STATUS.md"
+      - "evidence/TEST_EVIDENCE.md"
       - "docs/SECURITY_DEFINER_HARDENING.md"
+      - "compose.yaml"
   workflow_dispatch:
 
 permissions:
@@ -52,10 +74,30 @@ jobs:
         with:
           python-version: "3.12.16"
       - name: Install pinned test dependency
-        run: python -m pip install --disable-pip-version-check -r tests/public_postgres_lab/requirements.txt
+        run: python -m pip install --disable-pip-version-check -e .
       - name: Record runtime versions
         run: |
           python --version
           python -c "import os, psycopg; conn = psycopg.connect(os.environ['PG_DSN']); print('PostgreSQL:', conn.execute('SHOW server_version').fetchone()[0]); conn.close()"
-      - name: Run isolated PostgreSQL primitive tests
-        run: python -m unittest discover -s tests/public_postgres_lab -p "test_*.py" -v
+      - name: Compile package, examples, and tests
+        run: python -m compileall -q src examples scripts tests/public_postgres_lab
+      - name: Run isolated PostgreSQL lab and generate reports
+        run: python scripts/run_public_lab.py --output-dir artifacts/public-lab-report
+      - name: Publish Markdown report to job summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f artifacts/public-lab-report/report.md ]; then
+            cat artifacts/public-lab-report/report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## Public PostgreSQL Lab" >> "$GITHUB_STEP_SUMMARY"
+            echo "Report generation did not produce an output file." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload machine-readable and Markdown reports
+        if: always()
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08
+        with:
+          name: public-postgres-lab-report
+          path: artifacts/public-lab-report/
+          if-no-files-found: warn
+          retention-days: 30

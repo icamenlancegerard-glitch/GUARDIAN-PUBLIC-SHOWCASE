@@ -1,91 +1,76 @@
-# Public PostgreSQL Lab — Independent Review Challenge
+# Public PostgreSQL Lab — Reproduction and Adversarial Test Guide
 
 ## Purpose
 
-This challenge invites PostgreSQL engineers and security reviewers to reproduce,
-inspect, and attempt to falsify the narrow claims made by the public CI lab.
+This guide gives developers a direct path to run the public synthetic PostgreSQL lab, inspect its assertions, and try to falsify the narrow behaviors it tests.
 
-The lab is a standalone synthetic demonstration. It does not import or test
-Guardian's private implementation.
+The lab is standalone. It does not import or test Guardian's private implementation.
 
 ## Reproducible checkpoint
 
 - Repository: `icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE`
-- Main commit at this evidence checkpoint: `60c28aa487e86856c7e7b8b7a158d1c7dbd71db2`
+- Main checkpoint: `351b788870514371cc6460f5974dd07809d7c0ba`
+- Tested PR head: `bad7c712a9e800b4142f0821e8a1e3e0e2bb0a1a`
 - PostgreSQL image: `postgres:16.16-bookworm`
-- Recorded server version: PostgreSQL 16.16
-- Python: 3.12.16
-- Test dependency: `psycopg[binary]==3.2.6`
-- Main-branch CI run: [#49927367889](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/49927367889)
-- Test result at this checkpoint: 10 passed
+- Python: `3.12.16`
+- Dependency: `psycopg[binary]==3.2.6`
+- CI run #11: [17/17 passed](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50027666407)
+- CI run #12: [17/17 passed](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/actions/runs/50028030444)
 
-See [Public CI Lab](PUBLIC_CI_LAB.md) for local execution instructions.
+For copy-paste setup, use the [Quickstart](QUICKSTART.md).
 
-## Properties under test
+## Behaviors under test
 
-1. A conditional database UPDATE allows only one successful consumption of a
-   synthetic permit.
-2. Replays, wrong action/target/parameter digest, and expired permits are
-   rejected.
-3. Explicit rollback leaves the permit usable.
-4. Killing a client process with SIGKILL before COMMIT leaves the uncommitted
-   permit update rolled back after PostgreSQL detects the lost connection.
-5. A permit that expires while its UPDATE is blocked on a row lock is rejected
-   after the lock is released.
-6. Twelve independent processes racing for one permit produce one winner.
-7. A separate application login cannot directly SELECT or UPDATE the toy permit
-   table, but can execute one narrowly granted SECURITY DEFINER function.
-8. The toy table owner and function owner are separate non-login,
-   non-superuser roles; neither has BYPASSRLS.
+1. A conditional database UPDATE allows only one successful consumption of a synthetic permit.
+2. Replays and wrong action, target, or parameter digest are rejected.
+3. Expired permits are rejected.
+4. Explicit rollback leaves a permit available for a later valid consumption.
+5. A client process killed before COMMIT leaves its open transaction to be rolled back when PostgreSQL detects the disconnected session.
+6. A permit that expires while waiting on a row lock is rejected after the lock is released.
+7. Twelve independent processes racing for one permit produce one winner.
+8. A restricted application login cannot directly read or mutate the protected toy table.
+9. The application login can execute only the narrowly granted SECURITY DEFINER function.
+10. The function uses a fixed search path and protected ownership/grants; temporary-object shadowing does not redirect its schema-qualified table operation.
+11. The application login cannot create objects in the protected schema, replace the function, assume owner roles, or inherit PUBLIC EXECUTE through the tested default privileges.
 
-## Questions reviewers should try to falsify
+The test suite contains 17 assertions/tests across the atomic permit, role-boundary, and SECURITY DEFINER groups. The list above describes behavior categories, not a one-to-one test count.
 
-- Can you produce two successful consumptions for the same permit under the
-  tested isolation level?
-- Can a waiting UPDATE consume a permit after its expiry time?
-- Does the client-SIGKILL test actually leave the transaction uncommitted before
-  killing the process?
-- Can the application role read, insert, update, delete, truncate, alter, or
-  otherwise mutate the backing table without the guarded function?
-- Can the application role create objects in the function's schema, replace the
-  function, or influence name resolution used by the SECURITY DEFINER function?
-- Is the separation between table owner, function owner, and app login correctly
-  enforced by PostgreSQL grants?
-- Can you identify a test-design flaw, race, missing cleanup, or an assumption
-  that does not hold on another supported PostgreSQL 16 minor release?
+## Attack surface to inspect
 
-The current lab does not test all of these questions. Some are deliberately
-listed as reviewer probes, not as already-verified properties.
+- Can two independent clients both consume the same permit?
+- Can an expired permit pass after waiting on a row lock?
+- Can action, target, or parameter data be substituted?
+- Can the restricted login access or mutate the backing table directly?
+- Can it create objects in the protected schema or replace/reassign the guarded function?
+- Can temporary objects influence the function's table resolution?
+- Are function ownership, search path, grants, and role membership narrower than the test assumes?
+- Does cleanup remain repeatable after a prior test run?
+- Does behavior change on another PostgreSQL release or under a different isolation level?
 
-## Boundaries and non-claims
+These are concrete test directions. A question listed here is not automatically a verified property; inspect the corresponding test and implementation before drawing a conclusion.
 
-This challenge does not establish:
+## Boundaries
+
+The lab does not establish:
 
 - Guardian's private schema, roles, migrations, functions, or full lifecycle.
-- Ed25519 verification, signing-key custody, issuer authentication, or policy
-  correctness.
-- RLS policy correctness (the toy role-boundary table does not enable RLS).
-- Database-server crash recovery, storage failure, failover, or power loss.
-- Resistance to a PostgreSQL superuser or database administrator.
-- Real provider delivery, external idempotency, reconciliation, or exactly-once
-  external effects.
-- Production security, certification, or an independent audit of Guardian.
+- Ed25519 verification, signing-key custody, issuer authentication, or policy correctness.
+- RLS policy correctness (the public toy role-boundary table does not enable RLS).
+- Database-server crash recovery, storage failure, failover, or power-loss behavior.
+- Resistance to a PostgreSQL superuser, DBA, compromised host, or compromised trust root.
+- Real provider delivery, external idempotency, reconciliation, or exactly-once external effects.
+- Production deployment security, certification, or universal bypass resistance.
 
-A passing run is evidence only for the exact public code, test cases, runtime,
-and database version recorded above.
+A passing run applies only to the exact public code, tests, runtime, and database version recorded above.
 
-## How to report a finding
+## Report a reproducible defect
 
-Open a [public repository issue](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/issues/new)
-with:
+Open a [repository issue](https://github.com/icamenlancegerard-glitch/GUARDIAN-PUBLIC-SHOWCASE/issues/new) with:
 
 - Exact commit SHA and PostgreSQL version.
-- The smallest reproduction steps or test.
+- The smallest reproduction or failing test.
 - Expected behavior versus observed behavior.
-- Relevant sanitized output or logs.
-- Whether the finding is a test flaw, a PostgreSQL behavior, or a security
-  limitation in the demonstrated pattern.
+- Sanitized output.
+- Whether the issue is a test defect, PostgreSQL behavior, or a limitation in the demonstrated pattern.
 
-Do not include credentials, private Guardian source, private logs, production
-data, or sensitive third-party information. Constructive negative results are
-welcome; the goal is to find where the claim stops holding.
+Never include credentials, private Guardian source, private logs, production data, or third-party secrets.

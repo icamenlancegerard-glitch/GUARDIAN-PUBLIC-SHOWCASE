@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16.16-bookworm
+    container_name: guardian-public-postgres
+    environment:
+      POSTGRES_DB: guardian_public_lab
+      POSTGRES_USER: guardian_lab
+      POSTGRES_PASSWORD: disposable-ci-only
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U guardian_lab -d guardian_public_lab"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+    restart: "no"

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "guardian-pg-gate"
+version = "0.1.0"
+description = "A PostgreSQL-enforced, single-use authorization permit reference implementation."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Apache-2.0" }
+dependencies = ["psycopg[binary]==3.2.6"]
+
+[project.scripts]
+guardian-pg-gate = "guardian_pg_gate.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+guardian_pg_gate = ["sql/*.sql"]
