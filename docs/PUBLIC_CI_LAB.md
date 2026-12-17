@@ -25,6 +25,8 @@ Follow the copy-paste [Quickstart](QUICKSTART.md). The disposable local database
 - Test command: `python scripts/run_public_lab.py --output-dir artifacts/public-lab-report`
 - Reports: `artifacts/public-lab-report/report.md` and `report.json`
 
+After the 29-scenario lab, CI creates a separate fresh virtual environment and installs the package from the exact Git source revision under test. It then checks the installed CLI, installs the schema into a second disposable database, provisions separate issuer and executor logins, runs the documented issuer and protected-executor examples, verifies the synthetic ledger write, and confirms replay rejection. This is a repeatable package-install and example smoke test; it is not a production deployment test.
+
 ## Test coverage
 
 The tests are grouped into four areas:
